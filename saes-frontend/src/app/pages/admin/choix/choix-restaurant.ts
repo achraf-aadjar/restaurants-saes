@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AdminRestaurantService } from '../../../core/admin-restaurant.service';
-import { heureEnLettres } from '../../../core/date.util';
+import { plagesEnLettres } from '../../../core/date.util';
 import { motifErreur } from '../../../core/erreur.util';
 import { JourSemaine, RestaurantDto } from '../../../core/models';
 import { photoDuRestaurant } from '../../../core/photos-restaurants';
@@ -71,14 +71,8 @@ export class ChoixRestaurant {
   /** Les horaires d'aujourd'hui, ou « Fermé aujourd'hui ». */
   protected horairesDuJour(restaurant: RestaurantDto): string {
     const jour = JOURS_JS[new Date().getDay()];
-    const plages = restaurant.horaires
-      .filter((h) => h.jour === jour)
-      .map((h) =>
-        `${heureEnLettres(h.heureOuverture)} – ${heureEnLettres(h.heureFermeture)}`.replace(
-          / /g,
-          ' ',
-        ),
-      );
-    return plages.length > 0 ? plages.join(' · ') : "Fermé aujourd'hui";
+    return (
+      plagesEnLettres(restaurant.horaires.filter((h) => h.jour === jour)) || "Fermé aujourd'hui"
+    );
   }
 }

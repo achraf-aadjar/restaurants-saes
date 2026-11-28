@@ -1,9 +1,10 @@
 <nav aria-label="Fonctions">
   <ul>
     <li>
-      <a routerLink="/equipe" routerLinkActive="actif" ariaCurrentWhenActive="page"
-        >Espace équipe</a
-      >
+      <a routerLink="/equipe" routerLinkActive="actif" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="iconeEquipe" /></svg>
+        <span>Espace équipe</span>
+      </a>
     </li>
   </ul>
   @for (section of sections(); track section.role) {

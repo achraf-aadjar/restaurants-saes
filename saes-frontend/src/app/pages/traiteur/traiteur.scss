@@ -10,8 +10,9 @@
   color: var(--saes-vert);
 }
 
+/* Le bandeau d'ouverture : compact, mais assez d'air pour que le titre respire. */
 .entete-page {
-  padding: clamp(2.5rem, 6vw, 5rem) 0;
+  padding-block: clamp(1.5rem, 3vw, 2.75rem);
 }
 
 .entete-interieur,
@@ -29,23 +30,26 @@
   color: var(--saes-jaune);
 }
 
+/* Le titre de la page domine les titres de section (.titre-section plus bas) :
+   un h2 plus gros que le h1 brouille la hierarchie de la page. */
 .entete-interieur h1 {
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
   color: #f5f2ea;
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  line-height: 1.08;
 }
 
 .chapeau {
-  max-width: 40rem;
+  max-width: 46rem;
   margin: 0;
   color: var(--saes-vert-attenue);
-  font-size: 1.1rem;
-  line-height: 1.7;
+  font-size: 1.05rem;
+  line-height: 1.55;
 }
 
 .titre-section {
   margin: 0 0 1.5rem;
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
 }
 
 .formules {
@@ -129,25 +133,170 @@
   font-size: 0.9rem;
 }
 
-/* Deux photos de la salle, a leur taille : 800 px de source pour environ 400 px CSS. */
-.duo-photos {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+.bloc-photos {
+  max-width: 76rem;
 }
 
-@media (min-width: 48rem) {
-  .duo-photos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.photos-salle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.55rem, 1.4vw, 1.15rem);
+}
+
+.photo-salle {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--saes-bordure);
+  border-radius: var(--saes-rayon);
+  background: var(--saes-surface);
+  box-shadow: var(--saes-ombre);
+
+  figcaption {
+    padding: 0.75rem clamp(0.65rem, 1.5vw, 1.1rem);
+    color: var(--saes-vert);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.4;
   }
 }
 
-.duo-photos img {
+.photo-principale {
+  grid-column: 1 / -1;
+
+  figcaption {
+    font-size: 1rem;
+  }
+}
+
+.ouvrir-photo {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  background: var(--saes-fond-doux);
+  cursor: zoom-in;
+
+  &:focus-visible {
+    outline: 3px solid var(--saes-jaune);
+    outline-offset: -4px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 62%;
+  }
+}
+
+.photo-principale .ouvrir-photo {
+  aspect-ratio: 16 / 10;
+}
+
+.icone-agrandir {
+  position: absolute;
+  inset: auto 0.6rem 0.6rem auto;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: rgb(8 15 25 / 84%);
+  color: white;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ouvrir-photo img {
+    transition: transform 0.25s ease-out;
+  }
+
+  .ouvrir-photo:hover img {
+    transform: scale(1.035);
+  }
+}
+
+@media (min-width: 52rem) {
+  .photos-salle {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+
+  .photo-principale {
+    grid-column: 1;
+    grid-row: span 2;
+
+    .ouvrir-photo {
+      aspect-ratio: auto;
+    }
+
+    img {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .photo-salle:not(.photo-principale) .ouvrir-photo {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* Le rembourrage est porte par le contenu, pas par <dialog> : un clic sur la
+   marge du dialogue compte sinon comme un clic « dehors » et le referme. */
+.photo-dialogue {
+  width: fit-content;
+  max-width: min(94vw, 72rem);
+  max-height: 94dvh;
+  padding: 0;
+  border: 1px solid var(--saes-bordure);
   border-radius: var(--saes-rayon);
-  box-shadow: var(--saes-ombre);
+  background: var(--saes-surface);
+  color: var(--saes-vert);
+
+  &::backdrop {
+    background: rgb(8 15 25 / 82%);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  .interieur-dialogue {
+    padding: 0.75rem;
+  }
+
+  img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 73dvh;
+    border-radius: var(--saes-rayon-petit);
+  }
+
+  figcaption {
+    padding: 0.65rem 0.2rem 0;
+    font-weight: 700;
+  }
+}
+
+.fermer-photo {
+  display: flex;
+  margin: 0 0 0.65rem auto;
 }

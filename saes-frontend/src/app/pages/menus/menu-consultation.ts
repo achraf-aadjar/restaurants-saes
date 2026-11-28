@@ -7,9 +7,10 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
-import { periodeEnLettres } from '../../core/date.util';
+import { periodeEnLettres, plagesEnLettres } from '../../core/date.util';
 import { motifErreur } from '../../core/erreur.util';
 import { CategoriePlat, MenuDto, PlatResume, RestaurantSummary } from '../../core/models';
 import { MenuService } from '../../core/menu.service';
@@ -20,7 +21,6 @@ import { IconeCategorie } from '../../shared/icone-categorie';
 import { MontantPipe } from '../../shared/montant.pipe';
 import { PhotoPlat } from '../../shared/photo-plat';
 import { RefusVisible } from '../../shared/refus-visible';
-import { BandeauRestaurant } from './bandeau-restaurant';
 
 const ORDRE_CATEGORIES: CategoriePlat[] = ['ENTREE', 'PLAT_PRINCIPAL', 'DESSERT', 'BOISSON'];
 const LIBELLES_CATEGORIES: Record<CategoriePlat, string> = {
@@ -60,14 +60,7 @@ function grouperParCategorie(plats: PlatResume[]): GroupeCategorie[] {
  */
 @Component({
   selector: 'app-menu-consultation',
-  imports: [
-    BandeauRestaurant,
-    CompteurQuantite,
-    IconeCategorie,
-    MontantPipe,
-    PhotoPlat,
-    RefusVisible,
-  ],
+  imports: [CompteurQuantite, IconeCategorie, MontantPipe, PhotoPlat, RefusVisible, RouterLink],
   templateUrl: './menu-consultation.html',
   styleUrl: './menu-consultation.scss',
 })
@@ -93,7 +86,17 @@ export class MenuConsultation {
     })),
   );
 
-  /** Affiche le bandeau public avec son lien de réservation. */
+  /**
+   * Identite du restaurant dont on lit la carte : son nom, son adresse, ses
+   * horaires du jour et s'il est ouvert. Le client doit savoir OU il commande
+   * et jusqu'a quelle heure, sur la page meme ou il remplit son panier, sans
+   * avoir a redescendre au pied de page.
+   */
+  protected readonly horairesDuJour = computed(() =>
+    plagesEnLettres(this.restaurantSelectionne()?.horairesDuJour),
+  );
+
+  /** Les visiteurs et les clients peuvent remplir leur panier. */
   protected readonly vueClient = computed(
     () => !this.auth.estConnecte() || this.auth.aLeRole('CLIENT'),
   );

@@ -2,14 +2,28 @@
   display: none;
 }
 
+/*
+ * La barre reste a l'ecran quand la page defile : les pages du personnel sont
+ * longues (un tableau de stocks, une liste de commandes), et une navigation qui
+ * part vers le haut oblige a remonter avant chaque changement de fonction
+ * (NN/g, « Sticky Headers », 2021). Elle defile pour elle-meme si elle depasse
+ * la fenetre, pour que la derniere fonction reste atteignable.
+ */
 @media (min-width: 860px) {
   :host(.visible) {
     display: block;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     width: clamp(13.5rem, 17.5vw, 16.5rem);
     flex-shrink: 0;
     border-right: 1px solid var(--saes-bordure);
     padding: clamp(1rem, 2.4vh, 1.5rem) 0.85rem clamp(1rem, 2.4vh, 2rem);
     background: var(--saes-surface);
+    scrollbar-width: thin;
   }
 }
 

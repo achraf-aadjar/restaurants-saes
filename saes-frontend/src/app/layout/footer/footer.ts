@@ -4,7 +4,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { AuthService } from '../../core/auth.service';
-import { heureEnLettres } from '../../core/date.util';
+import { plagesEnLettres } from '../../core/date.util';
 import { MenuService } from '../../core/menu.service';
 import { RestaurantSummary } from '../../core/models';
 
@@ -71,14 +71,7 @@ export class Footer {
 
   /** « 8 h – 21 h », ou vide quand le restaurant est fermé aujourd'hui. */
   protected readonly horairesDuJour = computed(() =>
-    (this.restaurantAffiche()?.horairesDuJour ?? [])
-      .map((h) =>
-        `${heureEnLettres(h.heureOuverture)} – ${heureEnLettres(h.heureFermeture)}`.replace(
-          / /g,
-          '\u00a0',
-        ),
-      )
-      .join(' · '),
+    plagesEnLettres(this.restaurantAffiche()?.horairesDuJour),
   );
 
   protected lienTelephone(telephone: string): string {

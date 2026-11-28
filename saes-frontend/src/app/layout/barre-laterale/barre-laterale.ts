@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
-import { sectionsDe } from '../../core/navigation';
+import { ICONE_EQUIPE, sectionsDe } from '../../core/navigation';
 
 /**
  * Barre laterale du personnel et de l'administrateur (organisation_travail_sujet17.pdf,
@@ -18,6 +18,8 @@ import { sectionsDe } from '../../core/navigation';
 })
 export class BarreLaterale {
   private readonly auth = inject(AuthService);
+
+  protected readonly iconeEquipe = ICONE_EQUIPE;
 
   protected readonly sections = computed(() => sectionsDe(this.auth.utilisateur()));
 }

@@ -1,3 +1,64 @@
+:host {
+  /* Hauteur reelle de la barre de puces : la puce (2,5 rem) plus son
+     rembourrage (2 x 0,5 rem). Les ancres s'en servent pour s'arreter sous la
+     barre et non dessous. */
+  --hauteur-chips: 3.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   En-tete de la carte : l'enseigne, le lieu, l'etat d'ouverture.
+   Une barre sobre, et non une photo plein cadre : la page sert a lire des plats
+   et a remplir un panier ; l'ouverture de la vitrine, elle, est sur l'accueil.
+   --------------------------------------------------------------------------- */
+.entete-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--saes-bordure);
+}
+
+.identite-carte {
+  h1 {
+    margin: 0.1rem 0 0.35rem;
+  }
+}
+
+.lieu-carte {
+  margin: 0;
+  color: var(--saes-vert-attenue);
+}
+
+/* A droite : l'etat, les horaires, puis le lien de reservation. Sur telephone,
+   la colonne passe sous l'enseigne et s'aligne a gauche comme le reste. */
+.ouverture-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.horaires-carte {
+  margin: 0;
+  color: var(--saes-vert-attenue);
+  font-size: 0.95rem;
+}
+
+/* Le titre de remplacement, le temps que le restaurant soit connu : il reste
+   dans l'arbre pour les lecteurs d'ecran, qui annoncent toujours un h1. */
+.titre-menu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .menu {
   margin-bottom: 2.5rem;
 
@@ -189,7 +250,12 @@
     var(--saes-ombre);
 }
 
-/* Puces de categories : acces direct, collees sous l'en-tete du client. */
+/*
+ * Puces de categories : acces direct, collees sous l'en-tete du client.
+ * --hauteur-chips est la hauteur reelle de la barre : la puce (2,5 rem) plus
+ * son rembourrage (2 x 0,5 rem). Les ancres s'en servent plus bas pour
+ * s'arreter sous la barre et non dessous.
+ */
 .chips-categories {
   display: flex;
   gap: 0.6rem;
@@ -200,7 +266,11 @@
 
   &.collant {
     position: sticky;
-    top: 4.2rem;
+    top: 0;
+
+    @media (min-height: 30rem) {
+      top: calc(var(--saes-hauteur-entete-public) + 0.25rem);
+    }
     z-index: 5;
     margin-inline: calc(-1 * var(--saes-gouttiere));
     padding-inline: var(--saes-gouttiere);
@@ -239,6 +309,8 @@
   }
 }
 
+/* Une categorie visee depuis la barre de chips s'arrete sous elle, et non
+   dessous (W3C, WCAG 2.4.11) : la hauteur de la barre, et rien de plus. */
 .groupe-categorie {
-  scroll-margin-top: 8rem;
+  scroll-margin-top: var(--hauteur-chips);
 }

@@ -1,5 +1,7 @@
 import { formatDate } from '@angular/common';
 
+import { HoraireDto } from './models';
+
 /**
  * Heure pour le pipe date : « 0 h 38 », avec des espaces insecables, pour que
  * l'heure ne se coupe jamais en fin de ligne (« 0 » puis « h 38 »).
@@ -36,6 +38,27 @@ export function periodeEnLettres(debut: string, fin: string | null, locale: stri
 export function heureEnLettres(heure: string): string {
   const [h, m] = heure.split(':');
   return m === '00' ? `${Number(h)} h` : `${Number(h)} h ${m}`;
+}
+
+/**
+ * Plages d'ouverture en une ligne : « 11 h 30 – 15 h · 19 h – 22 h ». Chaque
+ * plage garde ses espaces insecables, pour qu'une heure ne se coupe jamais en
+ * fin de ligne. Rend une chaine vide quand aucune plage n'est prevue : a
+ * l'appelant de dire « Ferme aujourd'hui » ou de ne rien afficher.
+ *
+ * Quatre ecrans affichent ces horaires (la vitrine, le pied de page, les menus
+ * et le choix de restaurant de l'administrateur) : ils les ecrivent tous de la
+ * meme facon, d'ici.
+ */
+export function plagesEnLettres(plages: readonly HoraireDto[] | null | undefined): string {
+  return (plages ?? [])
+    .map((h) =>
+      `${heureEnLettres(h.heureOuverture)} – ${heureEnLettres(h.heureFermeture)}`.replace(
+        / /g,
+        ' ',
+      ),
+    )
+    .join(' · ');
 }
 
 /** Vrai si l'instant tombe aujourd'hui, a l'heure de l'appareil. */

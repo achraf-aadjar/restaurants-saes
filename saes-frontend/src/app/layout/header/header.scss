@@ -2,6 +2,12 @@
   display: block;
 }
 
+:host:has(.entete-public) {
+  position: relative;
+  z-index: 30;
+  padding-block-start: var(--saes-espace-entete-public);
+}
+
 /*
  * L'en-tete du client et du visiteur reste en haut de l'ecran, sur telephone
  * comme sur ordinateur : le bouton « Panier » est toujours a portee, a la
@@ -337,7 +343,7 @@
   font-size: 0.85rem;
 }
 
-/* ☰ : 44 px de côté ; la marge négative garde le trait au même endroit. */
+/* Cible tactile de 44 px. */
 .bouton-burger {
   display: grid;
   place-items: center;
@@ -351,6 +357,15 @@
   font-size: 1.4rem;
   cursor: pointer;
   color: var(--saes-vert);
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
 }
 
 /* Le menu sur téléphone. La page ouverte y a le même repère que dans la barre
@@ -541,5 +556,142 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+}
+
+.entete-public {
+  --saes-verre-entete: color-mix(in srgb, var(--saes-surface) 84%, transparent);
+
+  position: relative;
+  width: min(76rem, calc(100% - 2 * var(--saes-gouttiere)));
+  margin-inline: auto;
+  border: 1px solid var(--saes-bordure);
+  border-radius: 1.25rem;
+  background: var(--saes-surface);
+  box-shadow:
+    0 8px 28px rgb(8 15 25 / 15%),
+    inset 0 1px 0 rgb(255 255 255 / 15%);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background: var(--saes-verre-entete);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .entete-ligne {
+    min-height: var(--saes-hauteur-barre-public);
+    padding: 0.25rem clamp(0.55rem, 1.5vw, 1.15rem);
+    gap: clamp(0.35rem, 1.1vw, 1rem);
+  }
+
+  .actions {
+    gap: clamp(0.3rem, 0.8vw, 0.7rem);
+  }
+
+  .bouton-theme,
+  .bouton-panier,
+  .bouton-burger {
+    min-height: 2.75rem;
+    border: 1px solid var(--saes-bordure);
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--saes-fond-doux) 75%, transparent);
+
+    &:hover {
+      background: var(--saes-fond-doux);
+    }
+  }
+
+  .bouton-burger {
+    margin-inline-end: 0;
+  }
+
+  .bouton-theme {
+    width: 2.75rem;
+  }
+
+  /* Detache de la barre : une carte posee dessous, avec son propre contour.
+     Le trait du haut (barre collee au menu) n'a plus lieu d'etre. */
+  .nav-mobile {
+    position: absolute;
+    inset: calc(100% + 0.45rem) 0 auto;
+    max-height: calc(100dvh - var(--saes-hauteur-entete-public) - 1rem);
+    border: 1px solid var(--saes-bordure);
+    border-radius: 1rem;
+    background: var(--saes-surface-haute);
+    box-shadow: var(--saes-ombre-haute);
+  }
+}
+
+@media (min-width: 860px) {
+  .entete-public {
+    border-radius: 1.4rem;
+
+    .entete-ligne {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .logo-complet {
+      height: 2.4rem;
+    }
+
+    .nav-desktop {
+      justify-self: center;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--saes-bordure);
+      border-radius: 0.95rem;
+      background: color-mix(in srgb, var(--saes-fond-doux) 64%, transparent);
+
+      a {
+        padding: 0.42rem clamp(0.35rem, 0.65vw, 0.75rem);
+        border: 1px solid transparent;
+        border-radius: 0.68rem;
+        font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+        white-space: nowrap;
+      }
+
+      a:hover {
+        background: var(--saes-survol);
+      }
+
+      a.actif {
+        border-color: var(--saes-bordure);
+        background: var(--saes-surface-haute);
+        box-shadow: var(--saes-ombre);
+        text-decoration: none;
+      }
+    }
+
+    .bouton-panier,
+    .bouton-compte {
+      font-size: 0.95rem;
+    }
+
+    .nom-compte {
+      display: block;
+      max-width: clamp(5rem, 12vw, 9rem);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+@media (min-width: 69rem) {
+  .entete-public .entete-ligne {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .entete-public .nav-desktop a.actif {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .entete-public {
+    background: var(--saes-surface);
+    backdrop-filter: none;
   }
 }

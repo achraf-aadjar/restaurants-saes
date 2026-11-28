@@ -89,6 +89,18 @@
   --saes-gouttiere: clamp(1rem, 2.35vw, 2.25rem);
   --saes-largeur-page: 1536px;
   --saes-largeur-texte: 68ch;
+  --saes-hauteur-barre-public: 3.5rem;
+  --saes-espace-entete-public: 0.5rem;
+  --saes-hauteur-entete-public: calc(
+    var(--saes-hauteur-barre-public) + var(--saes-espace-entete-public) + 2px
+  );
+}
+
+@media (min-width: 860px) {
+  :root {
+    --saes-hauteur-barre-public: 4rem;
+    --saes-espace-entete-public: 0.75rem;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -232,16 +244,22 @@ a {
 }
 
 /* Titre d'une page du personnel : la meme echelle que le titre de la page des
-   menus, et sa phrase d'introduction plus lisible. Le titre du bandeau du
+   menus, et un petit filet aux couleurs de la marque. Le titre du bandeau du
    restaurant (.identite) garde sa taille. */
 .corps:has(app-barre-laterale.visible) .contenu h1:not(.identite h1) {
   margin-bottom: 0.35rem;
+  padding-bottom: 0.45rem;
+  background: linear-gradient(90deg, var(--saes-jaune) 0 55%, var(--saes-marque-vert) 55% 100%) left
+    bottom / 3.5rem 3px no-repeat;
   font-size: clamp(1.6rem, min(3vw, 5vh), 2.625rem);
   font-weight: 800;
   line-height: 1.15;
 }
 
-.corps:has(app-barre-laterale.visible) .contenu h1 + .commande-meta {
+/* Phrase d'introduction d'une page du personnel, plus lisible que du texte
+   secondaire ordinaire. Elle suit le titre seul, ou le bloc « titre + action »
+   (.titre-page) : les deux dispositions existent, et doivent se lire pareil. */
+.corps:has(app-barre-laterale.visible) .contenu :is(h1, .titre-page) + .commande-meta {
   margin-bottom: 1rem;
   font-size: clamp(1rem, 1.25vw, 1.2rem);
   color: var(--saes-vert);
@@ -764,18 +782,13 @@ html:has(.panneau-panier[open]) {
 }
 
 /* En-tete fixe du client et du visiteur (header.scss) : un element qui recoit
-   le focus au clavier, ou vise par un lien, s'arrete sous l'en-tete et non
-   dessous (W3C, WCAG 2.4.11, technique C43). L'en-tete fait 56 px sur
-   telephone, 73 px a partir de 860 px. */
+   le focus au clavier, ou vise par un lien, doit s'arreter SOUS l'en-tete et
+   non dessous (W3C, WCAG 2.4.11, technique C43). La hauteur vient de
+   --saes-hauteur-entete-public : une seule source, qui suit la taille reelle de
+   la barre (3,5 rem sur telephone, 4 rem a partir de 860 px). */
 @media (min-height: 30rem) {
   html:has(app-header .bouton-panier) {
-    scroll-padding-top: 4.5rem;
-  }
-}
-
-@media (min-width: 860px) and (min-height: 30rem) {
-  html:has(app-header .bouton-panier) {
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: calc(var(--saes-hauteur-entete-public) + 0.65rem);
   }
 }
 
@@ -1029,13 +1042,6 @@ td.actions-colonne {
 /* ---------------------------------------------------------------------------
    Finitions : mouvement, chargement, etats vides, accents de marque.
    --------------------------------------------------------------------------- */
-
-/* Titre des pages du personnel : petit trait aux couleurs de la marque. */
-.corps:has(app-barre-laterale.visible) .contenu h1:not(.identite h1) {
-  padding-bottom: 0.45rem;
-  background: linear-gradient(90deg, var(--saes-jaune) 0 55%, var(--saes-marque-vert) 55% 100%) left
-    bottom / 3.5rem 3px no-repeat;
-}
 
 /* Chargement : une pastille qui tourne et un reflet qui passe. */
 .etat-page[role='status'] {

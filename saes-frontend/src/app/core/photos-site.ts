@@ -25,6 +25,14 @@ export interface PhotoSite {
   legende: string;
 }
 
+export const SALLE_PANORAMIQUE: PhotoSite = {
+  base: 'assets/site/salle-panoramique',
+  tailles: [400, 1280],
+  largeur: 1280,
+  hauteur: 960,
+  legende: 'Vue d’ensemble de la salle',
+};
+
 export const SALLE_TABLES_ROUGES: PhotoSite = {
   base: 'assets/site/salle-tables-rouges',
   tailles: [400, 800],
