@@ -217,3 +217,18 @@ chaque nuit (la commande de restauration est en tête du script).
 
 Pour essayer en local : `SAES_DOMAINE=localhost` dans `.env`, puis
 https://localhost (certificat local, à accepter dans le navigateur).
+
+### Railway
+
+Déployer `saes-backend` et `saes-frontend` comme deux services distincts, chacun
+avec son sous-dossier comme racine de build. Seul le frontend reçoit un domaine
+public. PostgreSQL et le backend communiquent par le réseau privé.
+
+- **Backend** · `SPRING_PROFILES_ACTIVE=prod`, `PORT=8080`, URL JDBC privée dans
+  `SAES_DB_URL`, identifiants PostgreSQL dans `DB_USER` et `DB_PASSWORD`. Régler
+  `SAES_CORS_ORIGINS` sur l’origine HTTPS du frontend et fournir les secrets
+  de signature et de double authentification décrits plus haut.
+- **Frontend** · `SAES_DOMAINE=:8080`, `PORT=8080`,
+  `SAES_BACKEND_UPSTREAM=backend.railway.internal:8080` et
+  `SAES_PROXY_HEADERS=proxy_railway`. Railway termine le TLS et Caddy transmet
+  l’identité réseau du client à l’API via l’en-tête renseigné par Railway.
