@@ -146,10 +146,16 @@ export class Header {
     this.panier.ouvert.set(true);
   }
 
+  protected readonly erreurDeconnexion = signal(false);
+
   protected seDeconnecter(): void {
     this.menuOuvert.set(false);
     this.menuMobileOuvert.set(false);
-    this.auth.deconnecter();
-    this.router.navigate(['/menus']);
+    const equipe = this.sections().length > 0;
+    this.erreurDeconnexion.set(false);
+    this.auth.deconnecter().subscribe({
+      next: () => this.router.navigate([equipe ? '/equipe/connexion' : '/menus']),
+      error: () => this.erreurDeconnexion.set(true),
+    });
   }
 }

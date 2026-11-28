@@ -1,0 +1,22 @@
+<header class="entete-equipe">
+  <h1>Espace équipe</h1>
+  <p>Choisissez une tâche dans vos espaces de travail.</p>
+</header>
+
+<div class="espaces">
+  @for (section of sections(); track section.role) {
+    <section class="carte" [attr.aria-labelledby]="'section-' + section.role">
+      <h2 [id]="'section-' + section.role">{{ section.intitule }}</h2>
+      <ul>
+        @for (fonction of section.fonctions; track fonction.lien) {
+          <li>
+            <a [routerLink]="fonction.lien">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="fonction.icone" /></svg>
+              {{ fonction.libelle }}
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

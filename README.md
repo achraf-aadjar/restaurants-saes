@@ -97,6 +97,40 @@ Le schéma est créé par Flyway (`saes-backend/src/main/resources/db/migration`
 empreinte et le serveur refuserait de démarrer. Pour changer le schéma, on
 ajoute un nouveau fichier `V<n>__description.sql`.
 
+## Connexion et sécurité
+
+Le navigateur reçoit un cookie de session de 30 minutes, `HttpOnly` et `SameSite=Strict`,
+avec l’attribut `Secure` en production. Le serveur révoque la session lors de la
+déconnexion. Les jetons des versions précédentes nécessitent une nouvelle connexion.
+Les requêtes d’écriture provenant du navigateur portent l’en-tête `X-SAES-Session: browser`.
+Conserver la liste CORS limitée aux origines de la plateforme.
+
+La connexion par mot de passe est limitée sur des fenêtres de dix minutes à
+8 essais par couple IP/compte, 30 par compte et 60 par IP. La connexion Google
+partage la limite IP. Le backend de production doit rester derrière Caddy pour
+obtenir l’adresse du client depuis le proxy de confiance.
+
+En profil `prod`, le mot de passe et un code TOTP à six chiffres sont obligatoires
+pour tout compte administrateur. Google reste disponible pour les autres comptes.
+
+1. Relever l’identifiant numérique du compte administrateur dans la base, par exemple
+   avec `select u.id, u.email from utilisateur u join utilisateur_role r on r.utilisateur_id = u.id where r.role = 'ADMINISTRATEUR';`.
+2. Générer une clé différente pour chaque compte, par exemple avec
+   `python3 -c 'import base64, secrets; print(base64.b32encode(secrets.token_bytes(20)).decode())'`.
+   Stocker les paires `ID:CLÉ`, séparées par des virgules, dans la variable secrète
+   `SAES_ADMIN_TOTP_SECRETS`. Garder les clés hors du dépôt.
+3. Remettre à chaque administrateur uniquement sa propre clé par un canal sûr.
+   Dans son application d’authentification, ajouter une clé manuelle de type TOTP
+   (SHA-1, six chiffres, période de 30 secondes).
+4. Redémarrer le backend avec la configuration et vérifier la connexion de chaque
+   administrateur via `/equipe/connexion`. Un compte non provisionné est refusé.
+   En cas de perte de l’appareil, remplacer la clé du compte, redémarrer le backend
+   puis révoquer ses anciennes sessions en supprimant ses lignes dans
+   `session_auth` par identifiant `utilisateur_id`.
+
+Le profil `dev` ne requiert un code que pour les administrateurs dont la clé a
+été configurée. Les autres comptes de démonstration conservent leur parcours.
+
 ## Commandes utiles
 
 ```bash

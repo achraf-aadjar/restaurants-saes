@@ -23,7 +23,7 @@ export interface Utilisateur {
 }
 
 export interface AuthResponse {
-  token: string;
+  token: string | null;
   utilisateur: Utilisateur;
 }
 
@@ -39,6 +39,8 @@ export interface InscriptionRequest {
 export interface LoginRequest {
   email: string;
   motDePasse: string;
+  equipe?: boolean;
+  code?: string;
 }
 
 export interface GoogleAuthRequest {

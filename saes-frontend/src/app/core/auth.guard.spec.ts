@@ -1,4 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { AuthService } from './auth.service';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -8,7 +10,7 @@ import {
   provideRouter,
 } from '@angular/router';
 
-import { authGuard, roleGuard, vitrineGuard } from './auth.guard';
+import { authGuard, equipeGuard, roleGuard, vitrineGuard } from './auth.guard';
 import { Role, Utilisateur } from './models';
 
 function connecter(roles: Role[]): void {
@@ -24,8 +26,8 @@ function connecter(roles: Role[]): void {
     restaurantNom: 'Restaurant',
     estActif: true,
   };
-  localStorage.setItem('saes_token', 'jeton');
-  localStorage.setItem('saes_user', JSON.stringify(utilisateur));
+  TestBed.inject(AuthService).restaurerSession().subscribe();
+  TestBed.inject(HttpTestingController).expectOne('/api/me').flush(utilisateur);
 }
 
 function executer(garde: typeof authGuard, pageDemandee?: string): boolean | UrlTree {
@@ -41,12 +43,26 @@ function cheminDe(resultat: boolean | UrlTree): string | boolean {
 describe('Gardes de navigation (droits d acces, qualite attendue 1)', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
   });
 
   it('une page reservee renvoie vers la connexion sans compte', () => {
     expect(cheminDe(executer(authGuard))).toBe('/connexion');
-    expect(cheminDe(executer(roleGuard('GERANT')))).toBe('/connexion');
+    expect(cheminDe(executer(roleGuard('GERANT')))).toBe('/equipe/connexion');
+  });
+
+  it('la connexion équipe retient la page métier demandée', () => {
+    expect(cheminDe(executer(roleGuard('GERANT'), '/gerant/stocks'))).toBe(
+      '/equipe/connexion?retour=%2Fgerant%2Fstocks',
+    );
+  });
+
+  it('le portail équipe est réservé aux rôles professionnels', () => {
+    connecter(['CLIENT']);
+
+    expect(cheminDe(executer(equipeGuard, '/equipe'))).toBe('/menus');
   });
 
   it('la connexion retient la page demandee, pour y revenir ensuite', () => {
@@ -87,7 +103,9 @@ describe('Gardes de navigation (droits d acces, qualite attendue 1)', () => {
 describe('vitrineGuard (page d accueil)', () => {
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
   });
 
   it('laisse la vitrine au visiteur', () => {

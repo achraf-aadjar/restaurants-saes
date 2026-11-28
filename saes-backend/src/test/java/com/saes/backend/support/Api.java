@@ -2,6 +2,7 @@ package com.saes.backend.support;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -16,6 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 /** Appels HTTP vers l'API (MockMvc, filtre de securite compris), avec ou sans jeton. */
 public class Api {
 
+    private static final AtomicInteger ADRESSES = new AtomicInteger();
+    private final int adresse = ADRESSES.incrementAndGet();
     private final MockMvc mvc;
     private final JsonMapper json;
 
@@ -42,6 +45,10 @@ public class Api {
 
     private Reponse executer(MockHttpServletRequestBuilder requete, Object corps) {
         try {
+            requete.with(request -> {
+                request.setRemoteAddr("127.0." + (adresse / 256) + "." + (adresse % 256));
+                return request;
+            });
             if (corps != null) {
                 requete.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(corps));
             }

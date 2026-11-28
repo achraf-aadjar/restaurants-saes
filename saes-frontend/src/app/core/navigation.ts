@@ -195,7 +195,12 @@ export function accueilDe(utilisateur: Utilisateur | null): string {
  */
 export function allerApresConnexion(router: Router, utilisateur: Utilisateur | null): void {
   const retour = router.routerState.snapshot.root.queryParamMap.get('retour');
-  if (retour?.startsWith('/') && !retour.startsWith('/connexion')) {
+  if (
+    retour?.startsWith('/') &&
+    !retour.startsWith('//') &&
+    !retour.startsWith('/connexion') &&
+    !retour.startsWith('/equipe/connexion')
+  ) {
     router.navigateByUrl(retour);
   } else {
     router.navigate([accueilDe(utilisateur)]);

@@ -10,12 +10,8 @@ describe('authInterceptor', () => {
   let http: HttpClient;
   let serveur: HttpTestingController;
 
-  function demarrer(jeton: string | null): void {
+  function demarrer(connecte: boolean): void {
     localStorage.clear();
-    if (jeton) {
-      localStorage.setItem('saes_token', jeton);
-      localStorage.setItem('saes_user', JSON.stringify({ id: 1, roles: ['CLIENT'] }));
-    }
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -25,53 +21,57 @@ describe('authInterceptor', () => {
     });
     http = TestBed.inject(HttpClient);
     serveur = TestBed.inject(HttpTestingController);
+    if (connecte) {
+      TestBed.inject(AuthService).restaurerSession().subscribe();
+      serveur.expectOne('/api/me').flush({ id: 1, roles: ['CLIENT'] });
+    }
   }
 
   afterEach(() => serveur.verify());
 
-  it("joint le jeton aux appels vers l'API", () => {
-    demarrer('jeton-123');
+  it('marque les requêtes d’écriture vers l’API, y compris la connexion', () => {
+    demarrer(false);
 
-    http.get('/api/commandes').subscribe();
+    http.post('/api/auth/login', {}).subscribe();
 
-    expect(serveur.expectOne('/api/commandes').request.headers.get('Authorization')).toBe(
-      'Bearer jeton-123',
-    );
+    const requete = serveur.expectOne('/api/auth/login').request;
+    expect(requete.headers.get('X-SAES-Session')).toBe('browser');
+    expect(requete.headers.has('Authorization')).toBe(false);
   });
 
-  it("n'envoie jamais le jeton hors de l'API", () => {
-    demarrer('jeton-123');
+  it('ne marque pas les requêtes hors de l’API', () => {
+    demarrer(true);
 
-    http.get('https://exemple.com/donnees').subscribe();
+    http.post('https://exemple.com/donnees', {}).subscribe();
 
     expect(
-      serveur.expectOne('https://exemple.com/donnees').request.headers.has('Authorization'),
+      serveur.expectOne('https://exemple.com/donnees').request.headers.has('X-SAES-Session'),
     ).toBe(false);
   });
 
-  it('sans session, aucun jeton n est joint', () => {
-    demarrer(null);
+  it('la restauration de session ne redirige pas un visiteur anonyme', () => {
+    demarrer(false);
+    const navigation = vi.spyOn(TestBed.inject(Router), 'navigate');
 
-    http.get('/api/public/restaurants').subscribe();
+    TestBed.inject(AuthService).restaurerSession().subscribe();
+    serveur.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });
 
-    expect(serveur.expectOne('/api/public/restaurants').request.headers.has('Authorization')).toBe(
-      false,
-    );
+    expect(navigation).not.toHaveBeenCalled();
   });
 
   it('un jeton refuse (401) deconnecte et renvoie vers la page de connexion', () => {
-    demarrer('jeton-expire');
+    demarrer(true);
     const navigation = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     http.get('/api/me').subscribe({ error: () => undefined });
     serveur.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });
 
     expect(TestBed.inject(AuthService).estConnecte()).toBe(false);
-    expect(navigation).toHaveBeenCalledWith(['/connexion']);
+    expect(navigation).toHaveBeenCalledWith(['/connexion'], { queryParams: { retour: '/' } });
   });
 
   it('un refus de role (403) ne deconnecte pas', () => {
-    demarrer('jeton-123');
+    demarrer(true);
 
     http.get('/api/gerant/plats').subscribe({ error: () => undefined });
     serveur.expectOne('/api/gerant/plats').flush(null, { status: 403, statusText: 'Forbidden' });

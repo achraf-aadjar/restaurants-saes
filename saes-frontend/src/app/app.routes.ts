@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 
 import { AuthService } from './core/auth.service';
 
-import { authGuard, roleGuard, vitrineGuard } from './core/auth.guard';
+import { authGuard, equipeGuard, roleGuard, vitrineGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   // Le personnel et l'administrateur arrivent sur leur premiere fonction ; le
@@ -25,6 +25,16 @@ export const routes: Routes = [
   {
     path: 'connexion',
     loadComponent: () => import('./pages/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'equipe/connexion',
+    data: { equipe: true },
+    loadComponent: () => import('./pages/auth/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'equipe',
+    canActivate: [equipeGuard],
+    loadComponent: () => import('./pages/equipe/equipe').then((m) => m.Equipe),
   },
   {
     path: 'inscription',

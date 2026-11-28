@@ -175,6 +175,15 @@
           Mes réservations
         </a>
       }
+      @if (sections().length > 0) {
+        <a
+          routerLink="/equipe"
+          routerLinkActive="actif"
+          ariaCurrentWhenActive="page"
+          (click)="basculerMenuMobile()"
+          >Espace équipe</a
+        >
+      }
       @for (section of sections(); track section.role) {
         <p class="nav-mobile-intitule">{{ section.intitule }}</p>
         @for (fonction of section.fonctions; track fonction.lien) {
@@ -216,6 +225,9 @@
         </a>
       }
     </nav>
+  }
+  @if (erreurDeconnexion()) {
+    <p class="message-refus" role="alert">La déconnexion a échoué. Réessayez.</p>
   }
 </header>
 

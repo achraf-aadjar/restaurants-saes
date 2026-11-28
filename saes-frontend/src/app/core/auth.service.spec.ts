@@ -18,7 +18,7 @@ const CLIENT: Utilisateur = {
   estActif: true,
 };
 
-const REPONSE: AuthResponse = { token: 'jeton-123', utilisateur: CLIENT };
+const REPONSE: AuthResponse = { token: null, utilisateur: CLIENT };
 
 describe('AuthService', () => {
   let http: HttpTestingController;
@@ -34,7 +34,7 @@ describe('AuthService', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => http.verify());
 
-  it("s'authentifier enregistre le jeton et l'utilisateur, puis donne ses roles", () => {
+  it("s'authentifier charge l'identité en mémoire", () => {
     const auth = creerService();
 
     auth.authentifier({ email: 'awa@test.sn', motDePasse: 'motdepasse123' }).subscribe();
@@ -44,9 +44,24 @@ describe('AuthService', () => {
     requete.flush(REPONSE);
 
     expect(auth.estConnecte()).toBe(true);
-    expect(auth.getToken()).toBe('jeton-123');
+    expect(localStorage.getItem('saes_token')).toBeNull();
     expect(auth.aLeRole('CLIENT')).toBe(true);
     expect(auth.aLeRole('GERANT')).toBe(false);
+  });
+
+  it('un refus du portail équipe laisse le client déconnecté', () => {
+    const auth = creerService();
+    const erreur = vi.fn();
+
+    auth
+      .authentifier({ email: CLIENT.email, motDePasse: 'motdepasse123', equipe: true })
+      .subscribe({ error: erreur });
+    const requete = http.expectOne('/api/auth/login');
+    expect(requete.request.body.equipe).toBe(true);
+    requete.flush({ motif: 'Accès réservé' }, { status: 403, statusText: 'Forbidden' });
+
+    expect(erreur).toHaveBeenCalled();
+    expect(auth.estConnecte()).toBe(false);
   });
 
   it("s'inscrire envoie le profil étudiant ou professeur", () => {
@@ -109,36 +124,42 @@ describe('AuthService', () => {
       );
 
     expect(auth.estConnecte()).toBe(false);
-    expect(auth.getToken()).toBeNull();
+    expect(localStorage.getItem('saes_token')).toBeNull();
   });
 
-  it('la session survit a un rechargement de la page', () => {
-    localStorage.setItem('saes_token', 'jeton-123');
-    localStorage.setItem('saes_user', JSON.stringify(CLIENT));
-
-    const auth = creerService();
-
-    expect(auth.estConnecte()).toBe(true);
-    expect(auth.utilisateur()?.prenom).toBe('Awa');
-  });
-
-  it('une session stockee illisible est ignoree', () => {
-    localStorage.setItem('saes_user', '{pas du json');
-
-    const auth = creerService();
-
-    expect(auth.estConnecte()).toBe(false);
-  });
-
-  it('se deconnecter efface la session', () => {
-    localStorage.setItem('saes_token', 'jeton-123');
+  it('restaure la session serveur et efface les anciennes données locales', () => {
+    localStorage.setItem('saes_token', 'ancien-jeton');
     localStorage.setItem('saes_user', JSON.stringify(CLIENT));
     const auth = creerService();
 
-    auth.deconnecter();
+    auth.restaurerSession().subscribe();
+    http.expectOne('/api/me').flush(CLIENT);
 
-    expect(auth.estConnecte()).toBe(false);
+    expect(auth.utilisateur()).toEqual(CLIENT);
     expect(localStorage.getItem('saes_token')).toBeNull();
     expect(localStorage.getItem('saes_user')).toBeNull();
+  });
+
+  it('ne restaure pas une session que le serveur refuse', () => {
+    const auth = creerService();
+
+    auth.restaurerSession().subscribe();
+    http.expectOne('/api/me').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(auth.estConnecte()).toBe(false);
+  });
+
+  it('demande au serveur de révoquer la session à la déconnexion', () => {
+    const auth = creerService();
+    auth.restaurerSession().subscribe();
+    http.expectOne('/api/me').flush(CLIENT);
+
+    auth.deconnecter().subscribe();
+    const requete = http.expectOne('/api/auth/logout');
+    expect(requete.request.method).toBe('POST');
+    expect(auth.estConnecte()).toBe(true);
+    requete.flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(auth.estConnecte()).toBe(false);
   });
 });

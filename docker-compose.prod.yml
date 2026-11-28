@@ -35,6 +35,7 @@ services:
       SAES_JWT_SECRET: ${SAES_JWT_SECRET:?SAES_JWT_SECRET manquant dans .env}
       SAES_CORS_ORIGINS: https://${SAES_DOMAINE:-localhost}
       SAES_GOOGLE_CLIENT_ID: ${SAES_GOOGLE_CLIENT_ID:-}
+      SAES_ADMIN_TOTP_SECRETS: ${SAES_ADMIN_TOTP_SECRETS:-}
       SAES_ADMIN_EMAIL: ${SAES_ADMIN_EMAIL:-}
       SAES_ADMIN_MOT_DE_PASSE: ${SAES_ADMIN_MOT_DE_PASSE:-}
     # Aucun port publie : le backend n'est joignable que par Caddy.
