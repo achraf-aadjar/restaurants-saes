@@ -1,3 +1,3 @@
 [deploy]
-healthcheckPath = "/"
+healthcheckPath = "/api/public/restaurants"
 healthcheckTimeout = 60
