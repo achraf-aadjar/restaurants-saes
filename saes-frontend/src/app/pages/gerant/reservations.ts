@@ -4,10 +4,14 @@ import { Component, inject, signal } from '@angular/core';
 import { motifErreur } from '../../core/erreur.util';
 import { GerantReservationService } from '../../core/gerant-reservation.service';
 import { ReservationGerantDto } from '../../core/models';
+import { restaurantSupervise } from '../../core/supervision';
 
 /**
- * Reservations a venir du restaurant, reservees au gerant : il voit quelles
- * tables sont retenues et par qui, pour preparer la salle ou prevenir un client.
+ * Reservations a venir du restaurant : le gerant voit quelles tables sont
+ * retenues et par qui, pour preparer la salle ou prevenir un client.
+ *
+ * L'administrateur ouvre la meme page pour un restaurant qu'il supervise.
+ * Elle n'a aucune action : la lecture seule ne lui retire donc rien.
  */
 @Component({
   selector: 'app-gerant-reservations',
@@ -17,12 +21,15 @@ import { ReservationGerantDto } from '../../core/models';
 export class GerantReservations {
   private readonly gerantReservationService = inject(GerantReservationService);
 
+  /** Restaurant supervise par l'administrateur, ou null pour le gerant. */
+  protected readonly supervise = restaurantSupervise();
+
   protected readonly reservations = signal<ReservationGerantDto[]>([]);
   protected readonly chargement = signal(true);
   protected readonly erreur = signal<string | null>(null);
 
   constructor() {
-    this.gerantReservationService.aVenir().subscribe({
+    this.gerantReservationService.aVenir(this.supervise).subscribe({
       next: (reservations) => {
         this.reservations.set(reservations);
         this.chargement.set(false);

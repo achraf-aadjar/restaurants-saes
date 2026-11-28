@@ -1,7 +1,12 @@
 <h1>Réservations à venir</h1>
 <p class="commande-meta">
-  Réservations confirmées de votre restaurant, en cours ou à venir : les tables retenues, et qui
-  joindre en cas de besoin.
+  @if (supervise) {
+    Réservations confirmées de ce restaurant, en cours ou à venir : les tables retenues, et qui
+    joindre en cas de besoin.
+  } @else {
+    Réservations confirmées de votre restaurant, en cours ou à venir : les tables retenues, et qui
+    joindre en cas de besoin.
+  }
 </p>
 
 @if (erreur(); as e) {

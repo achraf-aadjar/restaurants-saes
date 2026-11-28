@@ -65,9 +65,11 @@ export const routes: Routes = [
   // meme cadre que le personnel. Son historique ne porte que sur ce domaine.
   { path: 'admin', pathMatch: 'full', redirectTo: 'admin/choix' },
   // A sa connexion, l'administrateur choisit le restaurant qu'il veut voir ; sa
-  // fiche ouvre les statistiques, les rapports, les stocks, les recommandations
-  // et les informations de CE restaurant, en lecture seule (ecart assume au
-  // cahier des charges, voir REFONTE_PLAN.md).
+  // fiche ouvre TOUT ce que le gerant de CE restaurant voit (plats, menus,
+  // stocks, reservations, commandes en cours, rapports, statistiques,
+  // recommandations) plus ses informations, en lecture seule.
+  // Cahier des charges revise : l'administrateur voit le meme contenu que le
+  // gerant ; les ecritures restent au gerant.
   {
     path: 'admin/choix',
     canActivate: [roleGuard('ADMINISTRATEUR')],
@@ -108,6 +110,24 @@ export const routes: Routes = [
             path: 'recommandations',
             loadComponent: () =>
               import('./pages/gerant/recommandations').then((m) => m.GerantRecommandations),
+          },
+          {
+            path: 'plats',
+            loadComponent: () => import('./pages/gerant/plats').then((m) => m.GerantPlats),
+          },
+          {
+            path: 'menus',
+            loadComponent: () => import('./pages/gerant/menus').then((m) => m.GerantMenus),
+          },
+          {
+            path: 'reservations',
+            loadComponent: () =>
+              import('./pages/gerant/reservations').then((m) => m.GerantReservations),
+          },
+          {
+            path: 'commandes',
+            loadComponent: () =>
+              import('./pages/gerant/commandes-abandon').then((m) => m.CommandesAbandon),
           },
           {
             path: 'informations',

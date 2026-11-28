@@ -31,7 +31,11 @@ public class GerantMenuService {
     private final PersonnelRestaurantResolver personnelRestaurantResolver;
 
     public List<MenuGerantDto> lister(Long gerantId) {
-        Restaurant restaurant = personnelRestaurantResolver.restaurantDe(gerantId);
+        return listerPourRestaurant(personnelRestaurantResolver.restaurantDe(gerantId));
+    }
+
+    /** Les menus d'un restaurant donne, en lecture seule, pour l'administrateur. */
+    public List<MenuGerantDto> listerPourRestaurant(Restaurant restaurant) {
         return menuRepository.findByRestaurantId(restaurant.getId()).stream()
                 .map(MenuGerantDto::from)
                 .toList();

@@ -58,3 +58,48 @@
   font-weight: 700;
   line-height: 1.25;
 }
+
+/* ---------------------------------------------------------------------------
+   Carte cliquable (`lien`). Le lien porte le libelle, mais sa zone de clic
+   s'etend sur toute la carte (::after) : un grand nombre se vise plus vite
+   qu'un mot. Le contour du clavier, lui, reste sur la carte entiere.
+   --------------------------------------------------------------------------- */
+.kpi-lien {
+  position: relative;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &:hover {
+    border-top-color: var(--saes-action);
+    background: var(--saes-fond-pale);
+  }
+
+  &:has(a:focus-visible) {
+    outline: 3px solid var(--saes-jaune);
+    outline-offset: 2px;
+  }
+
+  /* La fleche dit que la carte mene ailleurs, sans compter sur la couleur. */
+  .kpi-libelle a::before {
+    content: '→ ';
+    color: var(--saes-vert-attenue);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kpi-lien {
+    transition:
+      background-color 0.15s ease-out,
+      border-top-color 0.15s ease-out;
+  }
+}

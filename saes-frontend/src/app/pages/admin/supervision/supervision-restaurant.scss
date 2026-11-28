@@ -32,37 +32,66 @@
   margin-bottom: 0.25rem;
 }
 
-/* Les onglets defilent a l'horizontale sur telephone plutot que de passer a la ligne. */
+/*
+ * Les onglets de la fiche. Il y en a dix depuis que l'administrateur voit tout
+ * ce que voit le gerant : une seule rangee qui defile cacherait la moitie des
+ * sections derriere un geste (NN/g, « Tabs, Used Right », 2016 : un onglet
+ * qu'on ne voit pas n'est pas clique). Ils passent donc a la ligne, dans une
+ * zone creusee qui les detache du contenu de la section ouverte.
+ */
 .onglets {
   display: flex;
-  gap: 0.25rem;
-  margin: 0.5rem 0 1rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--saes-bordure);
-  scrollbar-width: thin;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.85rem 0 1rem;
+  padding: 0.3rem;
+  border: 1px solid var(--saes-bordure);
+  border-radius: var(--saes-rayon-petit);
+  background: var(--saes-fond-doux);
 }
 
 .onglets a {
-  flex: none;
-  padding: 0.7rem 1rem;
-  border-bottom: 3px solid transparent;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--saes-rayon-bouton);
   color: var(--saes-vert-attenue);
+  font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .onglets a:hover {
+  background: var(--saes-survol);
   color: var(--saes-vert);
 }
 
+/* L'onglet ouvert est une pastille posee en relief : le trait et l'ombre le
+   distinguent sans compter sur la seule couleur (WCAG 1.4.1). */
 .onglets a.actif {
-  border-bottom-color: var(--saes-jaune);
+  border-color: var(--saes-bordure);
+  background: var(--saes-surface);
+  box-shadow: var(--saes-ombre);
   color: var(--saes-vert);
 }
 
+@media (forced-colors: active) {
+  .onglets a.actif {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}
+
+/* Le rappel de lecture seule : discret, mais toujours au meme endroit, juste
+   au-dessus de la section ouverte. Les pages de la supervision ne le repetent
+   pas, pour ne pas dire deux fois la meme chose sur un meme ecran. */
 .lecture-seule {
+  display: flex;
+  gap: 0.55rem;
   margin: 0 0 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border-inline-start: 3px solid var(--saes-jaune);
+  border-radius: 0 var(--saes-rayon-petit) var(--saes-rayon-petit) 0;
+  background: var(--saes-fond-doux);
   color: var(--saes-vert-attenue);
   font-size: 0.88rem;
 }

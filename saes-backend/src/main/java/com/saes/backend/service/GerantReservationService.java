@@ -29,7 +29,11 @@ public class GerantReservationService {
     private final ReservationRepository reservationRepository;
 
     public List<ReservationGerantDto> aVenir(Long gerantId) {
-        Restaurant restaurant = personnelRestaurantResolver.restaurantDe(gerantId);
+        return aVenirPourRestaurant(personnelRestaurantResolver.restaurantDe(gerantId));
+    }
+
+    /** Les reservations a venir d'un restaurant donne, pour l'administrateur. */
+    public List<ReservationGerantDto> aVenirPourRestaurant(Restaurant restaurant) {
         return reservationRepository
                 .nonFinies(restaurant.getId(), StatutReservation.CONFIRMEE, LocalDateTime.now())
                 .stream()

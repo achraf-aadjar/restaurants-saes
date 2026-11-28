@@ -6,10 +6,16 @@ import { motifErreur } from '../../core/erreur.util';
 import { GerantMenuService } from '../../core/gerant-menu.service';
 import { GerantPlatService } from '../../core/gerant-plat.service';
 import { MenuGerantDto, MenuSaveRequest, PlatGerantDto } from '../../core/models';
+import { restaurantSupervise } from '../../core/supervision';
 import { RefusVisible } from '../../shared/refus-visible';
 import { SuiviFormulaire, amenerALEcran } from '../../shared/suivi-formulaire';
 
-/** Gerer les menus (cahier des charges §4.2), reserve au gerant. */
+/**
+ * Gerer les menus (cahier des charges §4.2), cote gerant.
+ *
+ * L'administrateur ouvre la meme page pour un restaurant qu'il supervise : il
+ * voit les menus et leurs plats, sans les boutons qui les modifient.
+ */
 @Component({
   selector: 'app-gerant-menus',
   imports: [FormsModule, DatePipe, RefusVisible],
@@ -20,6 +26,9 @@ import { SuiviFormulaire, amenerALEcran } from '../../shared/suivi-formulaire';
 export class GerantMenus {
   private readonly gerantMenuService = inject(GerantMenuService);
   private readonly gerantPlatService = inject(GerantPlatService);
+
+  /** Restaurant supervise par l'administrateur : alors la page est en lecture seule. */
+  protected readonly supervise = restaurantSupervise();
 
   protected readonly menus = signal<MenuGerantDto[]>([]);
   protected readonly plats = signal<PlatGerantDto[]>([]);
@@ -43,7 +52,7 @@ export class GerantMenus {
 
   private charger(): void {
     this.chargement.set(true);
-    this.gerantMenuService.lister().subscribe({
+    this.gerantMenuService.lister(this.supervise).subscribe({
       next: (menus) => {
         this.menus.set(menus);
         this.chargement.set(false);
@@ -53,7 +62,9 @@ export class GerantMenus {
         this.erreur.set(motifErreur(err, 'Impossible de charger les menus'));
       },
     });
-    this.gerantPlatService.lister().subscribe({ next: (plats) => this.plats.set(plats) });
+    this.gerantPlatService
+      .lister(this.supervise)
+      .subscribe({ next: (plats) => this.plats.set(plats) });
   }
 
   protected ouvrirCreation(): void {

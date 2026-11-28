@@ -1,6 +1,5 @@
 package com.saes.backend.service;
 
-import java.util.EnumSet;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -38,7 +37,11 @@ public class GerantCommandeService {
     private final JournalService journalService;
 
     public List<CommandeDto> commandesAbandonnables(Long gerantId) {
-        Restaurant restaurant = personnelRestaurantResolver.restaurantDe(gerantId);
+        return commandesAbandonnablesPourRestaurant(personnelRestaurantResolver.restaurantDe(gerantId));
+    }
+
+    /** Les commandes abandonnables d'un restaurant donne, pour l'administrateur. */
+    public List<CommandeDto> commandesAbandonnablesPourRestaurant(Restaurant restaurant) {
         return commandeRepository
                 .findByRestaurantIdAndStatutInOrderByDateHeureAsc(restaurant.getId(), STATUTS_ABANDONNABLES)
                 .stream()

@@ -7,12 +7,16 @@ import { RestaurantDto } from '../../../core/models';
 import { RefusVisible } from '../../../shared/refus-visible';
 
 /**
- * Fiche d'un restaurant pour l'administrateur : un en-tete (nom, etat, retour au
- * choix) et des onglets. Chaque onglet ouvre une page du gerant, en lecture
+ * Fiche d'un restaurant pour l'administrateur : un en-tete (nom, etat, retour
+ * au choix) et des onglets. Chaque onglet ouvre une page du gerant, en lecture
  * seule, ou la vue d'ensemble et les informations du restaurant.
  *
- * ECART ASSUME au cahier des charges (§4.5 et §4.6 reservent ces consultations
- * au gerant) : voir REFONTE_PLAN.md.
+ * CAHIER DES CHARGES REVISE : l'administrateur voit TOUT ce que voit le gerant
+ * du restaurant. Les onglets reprennent donc, dans le meme ordre que la barre
+ * laterale du gerant, ses huit fonctions de consultation et de gestion. Les
+ * ecritures (creer un plat, bouger un stock, declarer un abandon) restent au
+ * gerant : les pages les masquent en supervision et l'API n'expose que des GET
+ * sous /api/admin/restaurants/{id} (AdminSupervisionController).
  */
 @Component({
   selector: 'app-supervision-restaurant',
@@ -26,11 +30,17 @@ export class SupervisionRestaurant {
   protected readonly restaurant = signal<RestaurantDto | null>(null);
   protected readonly erreur = signal<string | null>(null);
 
+  /** Dans l'ordre de la barre laterale du gerant, encadre par la vue d'ensemble
+   * et les informations du restaurant, qui n'appartiennent qu'a cette fiche. */
   protected readonly onglets = [
     { lien: '.', libelle: "Vue d'ensemble", exact: true },
-    { lien: 'statistiques', libelle: 'Statistiques de ventes', exact: false },
-    { lien: 'rapports', libelle: 'Rapports financiers', exact: false },
+    { lien: 'plats', libelle: 'Plats', exact: false },
+    { lien: 'menus', libelle: 'Menus', exact: false },
     { lien: 'stocks', libelle: 'Stocks', exact: false },
+    { lien: 'reservations', libelle: 'Réservations', exact: false },
+    { lien: 'commandes', libelle: 'Commandes en cours', exact: false },
+    { lien: 'rapports', libelle: 'Rapports financiers', exact: false },
+    { lien: 'statistiques', libelle: 'Statistiques de ventes', exact: false },
     { lien: 'recommandations', libelle: 'Approvisionnement', exact: false },
     { lien: 'informations', libelle: 'Informations et comptes', exact: false },
   ];

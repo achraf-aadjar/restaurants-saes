@@ -1,13 +1,17 @@
 <div class="titre-page">
   <h1>Menus</h1>
-  <button type="button" class="btn btn-primaire" (click)="ouvrirCreation()">+ Nouveau menu</button>
+  @if (!supervise) {
+    <button type="button" class="btn btn-primaire" (click)="ouvrirCreation()">
+      + Nouveau menu
+    </button>
+  }
 </div>
 
 @if (erreur(); as e) {
   <p class="message-refus">{{ e }}</p>
 }
 
-@if (formulaireOuvert()) {
+@if (formulaireOuvert() && !supervise) {
   <section class="carte formulaire-menu">
     <form (ngSubmit)="enregistrer()" #f="ngForm" class="formulaire-creation formulaire-large">
       <h2>{{ idEnEdition ? 'Modifier le menu' : 'Nouveau menu' }}</h2>
@@ -68,7 +72,9 @@
           <th scope="col">Début</th>
           <th scope="col">Fin</th>
           <th scope="col">Plats</th>
-          <th scope="col"><span class="cache-visuel">Action</span></th>
+          @if (!supervise) {
+            <th scope="col"><span class="cache-visuel">Action</span></th>
+          }
         </tr>
       </thead>
       <tbody>
@@ -78,11 +84,17 @@
             <td class="debut" data-label="Début">{{ m.dateDebut | date: 'shortDate' }}</td>
             <td class="fin" data-label="Fin">{{ (m.dateFin | date: 'shortDate') ?? '—' }}</td>
             <td class="plats" data-label="Plats">{{ m.plats.length }}</td>
-            <td class="actions-colonne">
-              <button type="button" class="btn btn-secondaire btn-petit" (click)="ouvrirEdition(m)">
-                Modifier
-              </button>
-            </td>
+            @if (!supervise) {
+              <td class="actions-colonne">
+                <button
+                  type="button"
+                  class="btn btn-secondaire btn-petit"
+                  (click)="ouvrirEdition(m)"
+                >
+                  Modifier
+                </button>
+              </td>
+            }
           </tr>
         }
       </tbody>

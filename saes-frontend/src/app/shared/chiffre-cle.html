@@ -1,7 +1,15 @@
-<section class="carte kpi">
+<section class="carte kpi" [class.kpi-lien]="lien()">
   <span class="kpi-icone" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path [attr.d]="icone()" /></svg>
   </span>
   <p class="kpi-nombre">{{ nombre() }}</p>
-  <p class="kpi-libelle">{{ libelle() }}</p>
+  <p class="kpi-libelle">
+    @if (lien(); as cible) {
+      <!-- Le lien porte le libellé : lu seul, « 4 commandes en préparation »
+           dit déjà où il mène. L'étendue cliquable couvre toute la carte. -->
+      <a [routerLink]="cible">{{ libelle() }}</a>
+    } @else {
+      {{ libelle() }}
+    }
+  </p>
 </section>
