@@ -23,6 +23,8 @@ export class GerantReservations {
 
   /** Restaurant supervise par l'administrateur, ou null pour le gerant. */
   protected readonly supervise = restaurantSupervise();
+  /** Vrai en supervision : explicite, pour rester correct si un id de restaurant valait 0. */
+  protected readonly estSupervise = this.supervise !== null;
 
   protected readonly reservations = signal<ReservationGerantDto[]>([]);
   protected readonly chargement = signal(true);

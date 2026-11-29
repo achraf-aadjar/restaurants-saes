@@ -25,6 +25,8 @@ export class CommandesAbandon {
 
   /** Restaurant supervise par l'administrateur : alors la page est en lecture seule. */
   protected readonly supervise = restaurantSupervise();
+  /** Vrai en supervision : explicite, pour rester correct si un id de restaurant valait 0. */
+  protected readonly estSupervise = this.supervise !== null;
 
   protected readonly commandes = signal<CommandeDto[]>([]);
   protected readonly chargement = signal(true);

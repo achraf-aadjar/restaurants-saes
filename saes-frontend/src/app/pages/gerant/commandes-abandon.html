@@ -1,6 +1,6 @@
 <h1>Commandes en préparation / prêtes</h1>
 <p class="commande-meta">
-  @if (supervise) {
+  @if (estSupervise) {
     Les commandes de ce restaurant qui attendent d'être préparées ou retirées. Seul son gérant peut
     en déclarer une abandonnée.
   } @else {
@@ -32,7 +32,7 @@
         <p class="total-panier">Total : {{ c.montantTotal | montant }}</p>
 
         <!-- En supervision, aucune action : l'abandon reste une decision du gerant. -->
-        @if (!supervise) {
+        @if (!estSupervise) {
           @if (aConfirmer() === c.id) {
             <div
               class="confirmation-carte"
