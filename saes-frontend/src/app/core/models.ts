@@ -75,6 +75,15 @@ export interface PlatResume {
   description: string | null;
   prix: number;
   categorie: CategoriePlat;
+  moyenneNote: number | null;
+  nombreNotes: number;
+}
+
+/** Noter un plat : extension hors cahier des charges, a la demande. */
+export interface NoteEnregistree {
+  note: number;
+  moyenneNote: number | null;
+  nombreNotes: number;
 }
 
 export interface MenuDto {

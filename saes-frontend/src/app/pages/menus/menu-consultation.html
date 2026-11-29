@@ -113,6 +113,13 @@
                       @if (plat.description) {
                         <p class="description">{{ plat.description }}</p>
                       }
+                      <app-notation-plat
+                        [moyenneNote]="plat.moyenneNote"
+                        [nombreNotes]="plat.nombreNotes"
+                        [maNote]="maNote(plat)"
+                        [interactif]="peutNoter()"
+                        (noter)="noter(plat, $event)"
+                      />
                       <div class="pied-plat">
                         <p class="prix">{{ plat.prix | montant }}</p>
 

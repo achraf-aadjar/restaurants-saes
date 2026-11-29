@@ -28,6 +28,7 @@ class DroitsAccesTest extends IntegrationTest {
         ESPACES.put("/api/admin/journal", Role.ADMINISTRATEUR);
         ESPACES.put("/api/commandes", Role.CLIENT);
         ESPACES.put("/api/reservations", Role.CLIENT);
+        ESPACES.put("/api/plats/mes-notes?platIds=1", Role.CLIENT);
         ESPACES.put("/api/serveur/commandes", Role.SERVEUR);
         ESPACES.put("/api/serveur/occupation-tables", Role.SERVEUR);
         ESPACES.put("/api/cuisine/commandes", Role.CUISINIER);
