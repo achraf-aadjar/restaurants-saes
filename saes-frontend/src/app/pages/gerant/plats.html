@@ -2,7 +2,7 @@
   <div class="colonne-liste">
     <div class="titre-page">
       <h1>Plats</h1>
-      @if (!supervise) {
+      @if (!estSupervise) {
         <button type="button" class="btn btn-primaire btn-nouveau" (click)="ouvrirCreation()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           Nouveau plat
@@ -27,7 +27,7 @@
               <th>Catégorie</th>
               <th>Prix</th>
               <th>Statut</th>
-              @if (!supervise) {
+              @if (!estSupervise) {
                 <th>Action</th>
               }
             </tr>
@@ -40,7 +40,7 @@
                     type="button"
                     class="nom-plat"
                     [attr.aria-pressed]="estChoisi(p)"
-                    [attr.aria-label]="(supervise ? 'Voir ' : 'Modifier ') + p.nom"
+                    [attr.aria-label]="(estSupervise ? 'Voir ' : 'Modifier ') + p.nom"
                     (click)="ouvrirEdition(p); $event.stopPropagation()"
                   >
                     {{ p.nom }}
@@ -57,7 +57,7 @@
                     {{ p.estActif ? 'Actif' : 'Inactif' }}
                   </span>
                 </td>
-                @if (!supervise) {
+                @if (!estSupervise) {
                   <td>
                     <button
                       type="button"
@@ -76,7 +76,7 @@
     </section>
   </div>
 
-  @if (formulaireOuvert() && supervise) {
+  @if (formulaireOuvert() && estSupervise) {
     <!-- Supervision : la fiche se lit, elle ne se remplit pas. La recette est
          ce que le gerant a saisi ; l'administrateur la consulte telle quelle. -->
     <aside class="carte panneau-plat fiche-lecture" aria-label="Fiche du plat">

@@ -45,6 +45,8 @@ export class GerantPlats {
 
   /** Restaurant supervise par l'administrateur : alors la page est en lecture seule. */
   protected readonly supervise = restaurantSupervise();
+  /** Vrai en supervision : explicite, pour rester correct si un id de restaurant valait 0. */
+  protected readonly estSupervise = this.supervise !== null;
 
   protected readonly plats = signal<PlatGerantDto[]>([]);
   protected readonly ingredients = signal<IngredientDto[]>([]);
@@ -126,7 +128,7 @@ export class GerantPlats {
   protected fermer(): void {
     if (!this.formulaireOuvert()) return;
     // En lecture seule, il n'y a rien a perdre : la fiche se ferme sans question.
-    if (!this.supervise && !this.suivi.peutFermer(this.etat())) return;
+    if (!this.estSupervise && !this.suivi.peutFermer(this.etat())) return;
     this.annuler();
   }
 
@@ -161,7 +163,7 @@ export class GerantPlats {
       this.fermer();
       return;
     }
-    if (this.formulaireOuvert() && !this.supervise && !this.suivi.peutFermer(this.etat())) return;
+    if (this.formulaireOuvert() && !this.estSupervise && !this.suivi.peutFermer(this.etat())) return;
     this.idEnEdition = plat.id;
     this.nom = plat.nom;
     this.description = plat.description ?? '';
