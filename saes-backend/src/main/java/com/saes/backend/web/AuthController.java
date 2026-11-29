@@ -41,14 +41,15 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> inscrire(
             @Valid @RequestBody InscriptionRequest request, HttpServletRequest requete) {
+        limite.verifierInscription(requete.getRemoteAddr());
         return reponse(authService.inscrire(request), requete, HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> authentifier(
             @Valid @RequestBody LoginRequest request, HttpServletRequest requete) {
-        limite.verifier(requete.getRemoteAddr(), request.email());
-        return reponse(authService.authentifier(request), requete, HttpStatus.OK);
+        limite.verifierSource(requete.getRemoteAddr());
+        return reponse(authService.authentifier(request, requete.getRemoteAddr()), requete, HttpStatus.OK);
     }
 
     @PostMapping("/google")

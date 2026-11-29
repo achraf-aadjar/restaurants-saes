@@ -25,6 +25,7 @@ import com.saes.backend.domain.Utilisateur;
 import com.saes.backend.repository.UtilisateurRepository;
 import com.saes.backend.security.DoubleAuthentification;
 import com.saes.backend.security.JwtService;
+import com.saes.backend.security.LimiteConnexions;
 import com.saes.backend.web.dto.AuthResponse;
 import com.saes.backend.web.dto.GoogleAuthRequest;
 import com.saes.backend.web.dto.InscriptionRequest;
@@ -49,6 +50,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final DoubleAuthentification mfa;
+    private final LimiteConnexions limite;
 
     @Value("${saes.google.client-id}")
     private String googleClientId;
@@ -74,13 +76,15 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse authentifier(LoginRequest request) {
+    public AuthResponse authentifier(LoginRequest request, String adresseIp) {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.email(), request.motDePasse()));
         } catch (DisabledException e) {
+            limite.verifierMotDePasse(adresseIp, request.email());
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Ce compte est désactivé");
         } catch (AuthenticationException e) {
+            limite.verifierMotDePasse(adresseIp, request.email());
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Adresse e-mail ou mot de passe incorrect");
         }
 
@@ -89,8 +93,11 @@ public class AuthService {
         if (Boolean.TRUE.equals(request.equipe()) && utilisateur.getRoles().stream().allMatch(role -> role == Role.CLIENT)) {
             throw ApiException.forbidden("Cet espace est réservé aux membres de l’équipe du SAES.");
         }
-        boolean mfaVerifiee = mfa.verifier(utilisateur.getId(),
-                utilisateur.getRoles().contains(Role.ADMINISTRATEUR), request.code());
+        boolean administrateur = utilisateur.getRoles().contains(Role.ADMINISTRATEUR);
+        if (mfa.requise(utilisateur.getId(), administrateur)) {
+            limite.verifierCode(request.email());
+        }
+        boolean mfaVerifiee = mfa.verifier(utilisateur.getId(), administrateur, request.code());
         return new AuthResponse(jwtService.generate(utilisateur.getId(), mfaVerifiee),
                 UtilisateurDto.from(utilisateur));
     }
