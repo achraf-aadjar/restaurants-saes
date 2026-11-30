@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
-import { heureEnLettres } from '../../core/date.util';
+import { plagesEnLettres } from '../../core/date.util';
 import { motifErreur } from '../../core/erreur.util';
 import { LIBELLES_CATEGORIES_PLURIEL, ORDRE_CATEGORIES } from '../../core/libelles';
 import { MenuService } from '../../core/menu.service';
@@ -110,13 +110,7 @@ export class Accueil {
 
   /** « 8 h – 21 h », ou « Fermé aujourd'hui » quand aucune plage n'est prevue. */
   protected horaires(restaurant: RestaurantSummary): string {
-    const plages = (restaurant.horairesDuJour ?? []).map((h) =>
-      `${heureEnLettres(h.heureOuverture)} – ${heureEnLettres(h.heureFermeture)}`.replace(
-        / /g,
-        ' ',
-      ),
-    );
-    return plages.length > 0 ? plages.join(' · ') : "Fermé aujourd'hui";
+    return plagesEnLettres(restaurant.horairesDuJour) || "Fermé aujourd'hui";
   }
 
   /** « Ajouter » depuis la vitrine : le meme panier que la page des menus. */

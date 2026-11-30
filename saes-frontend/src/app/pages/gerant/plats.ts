@@ -12,6 +12,7 @@ import {
   PlatSaveRequest,
   RecetteLigneDto,
 } from '../../core/models';
+import { restaurantSupervise } from '../../core/supervision';
 import { MontantPipe } from '../../shared/montant.pipe';
 import { RefusVisible } from '../../shared/refus-visible';
 import { SuiviFormulaire } from '../../shared/suivi-formulaire';
@@ -19,9 +20,13 @@ import { SuiviFormulaire } from '../../shared/suivi-formulaire';
 const CATEGORIES: CategoriePlat[] = ['ENTREE', 'PLAT_PRINCIPAL', 'DESSERT', 'BOISSON'];
 
 /**
- * Gerer les plats (cahier des charges §4.2), reserve au gerant : creer,
- * modifier, desactiver ou reactiver les plats de son restaurant, avec leur
- * recette (au moins un ingredient).
+ * Gerer les plats (cahier des charges §4.2), cote gerant : creer, modifier,
+ * desactiver ou reactiver les plats de son restaurant, avec leur recette (au
+ * moins un ingredient).
+ *
+ * L'administrateur ouvre la meme page pour un restaurant qu'il supervise : la
+ * liste et la recette de chaque plat s'y lisent, la fiche devient une fiche de
+ * lecture, et aucune action d'ecriture n'est proposee.
  */
 @Component({
   selector: 'app-gerant-plats',
@@ -37,6 +42,11 @@ export class GerantPlats {
   protected readonly categories = CATEGORIES;
   protected readonly libellesCategories = LIBELLES_CATEGORIES;
   protected readonly symbolesUnites = SYMBOLES_UNITES;
+
+  /** Restaurant supervise par l'administrateur : alors la page est en lecture seule. */
+  protected readonly supervise = restaurantSupervise();
+  /** Vrai en supervision : explicite, pour rester correct si un id de restaurant valait 0. */
+  protected readonly estSupervise = this.supervise !== null;
 
   protected readonly plats = signal<PlatGerantDto[]>([]);
   protected readonly ingredients = signal<IngredientDto[]>([]);
@@ -61,7 +71,7 @@ export class GerantPlats {
 
   private charger(): void {
     this.chargement.set(true);
-    this.gerantPlatService.lister().subscribe({
+    this.gerantPlatService.lister(this.supervise).subscribe({
       next: (plats) => {
         // L'API ne garantit pas l'ordre (il change apres une modification) : la
         // liste reste dans l'ordre de creation des plats.
@@ -74,7 +84,7 @@ export class GerantPlats {
       },
     });
     this.gerantStockService
-      .lister()
+      .lister(this.supervise)
       .subscribe({ next: (ingredients) => this.ingredients.set(ingredients) });
   }
 
@@ -116,7 +126,9 @@ export class GerantPlats {
 
   /** Échap ou second clic sur le plat : confirmation si la fiche a été modifiée. */
   protected fermer(): void {
-    if (!this.formulaireOuvert() || !this.suivi.peutFermer(this.etat())) return;
+    if (!this.formulaireOuvert()) return;
+    // En lecture seule, il n'y a rien a perdre : la fiche se ferme sans question.
+    if (!this.estSupervise && !this.suivi.peutFermer(this.etat())) return;
     this.annuler();
   }
 
@@ -141,12 +153,17 @@ export class GerantPlats {
     });
   }
 
+  /**
+   * Ouvre la fiche d'un plat : de modification pour le gerant, de lecture pour
+   * l'administrateur qui supervise (la fiche n'a alors rien a retenir, donc
+   * aucune question avant de la fermer).
+   */
   protected ouvrirEdition(plat: PlatGerantDto): void {
     if (this.estChoisi(plat)) {
       this.fermer();
       return;
     }
-    if (this.formulaireOuvert() && !this.suivi.peutFermer(this.etat())) return;
+    if (this.formulaireOuvert() && !this.estSupervise && !this.suivi.peutFermer(this.etat())) return;
     this.idEnEdition = plat.id;
     this.nom = plat.nom;
     this.description = plat.description ?? '';

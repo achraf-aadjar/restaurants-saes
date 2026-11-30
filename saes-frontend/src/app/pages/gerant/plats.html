@@ -2,10 +2,12 @@
   <div class="colonne-liste">
     <div class="titre-page">
       <h1>Plats</h1>
-      <button type="button" class="btn btn-primaire btn-nouveau" (click)="ouvrirCreation()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        Nouveau plat
-      </button>
+      @if (!estSupervise) {
+        <button type="button" class="btn btn-primaire btn-nouveau" (click)="ouvrirCreation()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Nouveau plat
+        </button>
+      }
     </div>
 
     @if (erreur(); as e) {
@@ -25,7 +27,9 @@
               <th>Catégorie</th>
               <th>Prix</th>
               <th>Statut</th>
-              <th>Action</th>
+              @if (!estSupervise) {
+                <th>Action</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -36,7 +40,7 @@
                     type="button"
                     class="nom-plat"
                     [attr.aria-pressed]="estChoisi(p)"
-                    [attr.aria-label]="'Modifier ' + p.nom"
+                    [attr.aria-label]="(estSupervise ? 'Voir ' : 'Modifier ') + p.nom"
                     (click)="ouvrirEdition(p); $event.stopPropagation()"
                   >
                     {{ p.nom }}
@@ -53,15 +57,17 @@
                     {{ p.estActif ? 'Actif' : 'Inactif' }}
                   </span>
                 </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn btn-secondaire btn-petit btn-activation"
-                    (click)="changerActivation(p); $event.stopPropagation()"
-                  >
-                    {{ p.estActif ? 'Désactiver' : 'Réactiver' }}
-                  </button>
-                </td>
+                @if (!estSupervise) {
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-secondaire btn-petit btn-activation"
+                      (click)="changerActivation(p); $event.stopPropagation()"
+                    >
+                      {{ p.estActif ? 'Désactiver' : 'Réactiver' }}
+                    </button>
+                  </td>
+                }
               </tr>
             }
           </tbody>
@@ -70,7 +76,44 @@
     </section>
   </div>
 
-  @if (formulaireOuvert()) {
+  @if (formulaireOuvert() && estSupervise) {
+    <!-- Supervision : la fiche se lit, elle ne se remplit pas. La recette est
+         ce que le gerant a saisi ; l'administrateur la consulte telle quelle. -->
+    <aside class="carte panneau-plat fiche-lecture" aria-label="Fiche du plat">
+      <h2>{{ nom }}</h2>
+
+      <dl class="fiche-champs">
+        <dt>Catégorie</dt>
+        <dd>{{ libellesCategories[categorie] }}</dd>
+        <dt>Prix</dt>
+        <dd>{{ prix | montant }}</dd>
+        <dt>Description</dt>
+        <dd>{{ description || '—' }}</dd>
+      </dl>
+
+      <h3>Recette, pour un plat</h3>
+      @if (recette.length === 0) {
+        <p class="etat-page">Aucun ingrédient enregistré.</p>
+      } @else {
+        <ul class="recette-lecture">
+          @for (ligne of recette; track $index) {
+            <li>
+              <span class="ingredient-nom">{{ nomIngredient(ligne.ingredientId) }}</span>
+              <span class="ingredient-quantite">
+                {{ ligne.quantiteNecessaire }} {{ symboleUnite(ligne.ingredientId) }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="actions-formulaire">
+        <button type="button" class="btn btn-secondaire btn-grand" (click)="annuler()">
+          Fermer
+        </button>
+      </div>
+    </aside>
+  } @else if (formulaireOuvert()) {
     <aside class="carte panneau-plat" aria-label="Fiche du plat">
       <form (ngSubmit)="enregistrer()" #f="ngForm">
         <h2>{{ idEnEdition ? 'Modifier : ' + nom : 'Nouveau plat' }}</h2>

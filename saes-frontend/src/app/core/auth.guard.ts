@@ -3,15 +3,21 @@ import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
 import { AuthService } from './auth.service';
 import { Role } from './models';
-import { accueilDe, estPersonnel } from './navigation';
+import { accueilDe, sectionsDe } from './navigation';
 
 /**
  * Sans compte, on part vers la connexion en retenant la page demandee : la
  * connexion y ramene ensuite (par exemple le formulaire de reservation ouvert
  * depuis le bouton « Reserver » des menus).
  */
-function versLaConnexion(router: Router, pageDemandee: string | undefined): UrlTree {
-  return router.createUrlTree(['/connexion'], { queryParams: { retour: pageDemandee } });
+function versLaConnexion(
+  router: Router,
+  pageDemandee: string | undefined,
+  equipe = false,
+): UrlTree {
+  return router.createUrlTree([equipe ? '/equipe/connexion' : '/connexion'], {
+    queryParams: { retour: pageDemandee },
+  });
 }
 
 export const authGuard: CanActivateFn = (_route, state) => {
@@ -29,7 +35,7 @@ export function roleGuard(role: Role): CanActivateFn {
     const auth = inject(AuthService);
     const router = inject(Router);
     if (!auth.estConnecte()) {
-      return versLaConnexion(router, state.url);
+      return versLaConnexion(router, state.url, role !== 'CLIENT');
     }
     return auth.aLeRole(role) ? true : router.createUrlTree([accueilDe(auth.utilisateur())]);
   };
@@ -44,7 +50,14 @@ export const vitrineGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const utilisateur = auth.utilisateur();
-  const personnel =
-    estPersonnel(utilisateur) || (utilisateur?.roles.includes('ADMINISTRATEUR') ?? false);
-  return personnel ? router.parseUrl(accueilDe(utilisateur)) : true;
+  return sectionsDe(utilisateur).length > 0 ? router.parseUrl(accueilDe(utilisateur)) : true;
+};
+
+export const equipeGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.estConnecte()) {
+    return versLaConnexion(router, state.url, true);
+  }
+  return sectionsDe(auth.utilisateur()).length > 0 ? true : router.parseUrl('/menus');
 };

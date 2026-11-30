@@ -3,12 +3,18 @@ import { Component, inject, signal } from '@angular/core';
 import { motifErreur } from '../../core/erreur.util';
 import { GerantCommandeService } from '../../core/gerant-commande.service';
 import { CommandeDto } from '../../core/models';
+import { restaurantSupervise } from '../../core/supervision';
 import { CommandeEntete } from '../../shared/commande-entete';
 import { FocusAuRendu } from '../../shared/focus-au-rendu';
 import { MontantPipe } from '../../shared/montant.pipe';
 import { RefusVisible } from '../../shared/refus-visible';
 
-/** Declarer une commande abandonnee (cahier des charges §4.3), cote gerant. */
+/**
+ * Declarer une commande abandonnee (cahier des charges §4.3), cote gerant.
+ *
+ * L'administrateur ouvre la meme page pour un restaurant qu'il supervise : il
+ * voit les commandes en cours, sans le bouton qui declare l'abandon.
+ */
 @Component({
   selector: 'app-commandes-abandon',
   imports: [CommandeEntete, FocusAuRendu, MontantPipe, RefusVisible],
@@ -16,6 +22,11 @@ import { RefusVisible } from '../../shared/refus-visible';
 })
 export class CommandesAbandon {
   private readonly gerantCommandeService = inject(GerantCommandeService);
+
+  /** Restaurant supervise par l'administrateur : alors la page est en lecture seule. */
+  protected readonly supervise = restaurantSupervise();
+  /** Vrai en supervision : explicite, pour rester correct si un id de restaurant valait 0. */
+  protected readonly estSupervise = this.supervise !== null;
 
   protected readonly commandes = signal<CommandeDto[]>([]);
   protected readonly chargement = signal(true);
@@ -32,7 +43,7 @@ export class CommandesAbandon {
 
   private charger(): void {
     this.chargement.set(true);
-    this.gerantCommandeService.commandesAbandonnables().subscribe({
+    this.gerantCommandeService.commandesAbandonnables(this.supervise).subscribe({
       next: (commandes) => {
         this.commandes.set(commandes);
         this.chargement.set(false);

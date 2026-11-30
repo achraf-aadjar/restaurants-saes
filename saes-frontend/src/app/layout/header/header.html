@@ -1,4 +1,8 @@
-<header class="entete" [class.entete-personnel]="sections().length > 0">
+<header
+  class="entete"
+  [class.entete-personnel]="sections().length > 0"
+  [class.entete-public]="ongletsClient() && sections().length === 0"
+>
   <div class="entete-ligne">
     <a class="marque" [routerLink]="accueil()">
       <img
@@ -9,7 +13,7 @@
       <img src="assets/logo/icon.svg" alt="Restaurants du SAES" class="logo logo-icone" />
     </a>
 
-    <nav class="nav-desktop">
+    <nav class="nav-desktop" aria-label="Navigation principale">
       @if (ongletsClient()) {
         <a
           routerLink="/"
@@ -61,7 +65,7 @@
             [attr.aria-expanded]="menuOuvert()"
             (click)="basculerMenu()"
           >
-            {{ nom() }}
+            <span class="nom-compte">{{ nom() }}</span>
             <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m6 9 6 6 6-6" />
             </svg>
@@ -124,7 +128,13 @@
       [attr.aria-expanded]="menuMobileOuvert()"
       (click)="basculerMenuMobile()"
     >
-      ☰
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @if (menuMobileOuvert()) {
+          <path d="m6 6 12 12M18 6 6 18" />
+        } @else {
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        }
+      </svg>
     </button>
   </div>
 
@@ -175,6 +185,15 @@
           Mes réservations
         </a>
       }
+      @if (sections().length > 0) {
+        <a
+          routerLink="/equipe"
+          routerLinkActive="actif"
+          ariaCurrentWhenActive="page"
+          (click)="basculerMenuMobile()"
+          >Espace équipe</a
+        >
+      }
       @for (section of sections(); track section.role) {
         <p class="nav-mobile-intitule">{{ section.intitule }}</p>
         @for (fonction of section.fonctions; track fonction.lien) {
@@ -216,6 +235,9 @@
         </a>
       }
     </nav>
+  }
+  @if (erreurDeconnexion()) {
+    <p class="message-refus" role="alert">La déconnexion a échoué. Réessayez.</p>
   }
 </header>
 

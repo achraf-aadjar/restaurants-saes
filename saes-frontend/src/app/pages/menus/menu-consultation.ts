@@ -7,20 +7,22 @@ import {
   LOCALE_ID,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
-import { periodeEnLettres } from '../../core/date.util';
+import { periodeEnLettres, plagesEnLettres } from '../../core/date.util';
 import { motifErreur } from '../../core/erreur.util';
 import { CategoriePlat, MenuDto, PlatResume, RestaurantSummary } from '../../core/models';
 import { MenuService } from '../../core/menu.service';
+import { NotePlatService } from '../../core/note-plat.service';
 import { PanierService } from '../../core/panier.service';
 import { ToastService } from '../../core/toast.service';
 import { CompteurQuantite } from '../../shared/compteur-quantite';
 import { IconeCategorie } from '../../shared/icone-categorie';
 import { MontantPipe } from '../../shared/montant.pipe';
+import { NotationPlat } from '../../shared/notation-plat';
 import { PhotoPlat } from '../../shared/photo-plat';
 import { RefusVisible } from '../../shared/refus-visible';
-import { BandeauRestaurant } from './bandeau-restaurant';
 
 const ORDRE_CATEGORIES: CategoriePlat[] = ['ENTREE', 'PLAT_PRINCIPAL', 'DESSERT', 'BOISSON'];
 const LIBELLES_CATEGORIES: Record<CategoriePlat, string> = {
@@ -61,18 +63,20 @@ function grouperParCategorie(plats: PlatResume[]): GroupeCategorie[] {
 @Component({
   selector: 'app-menu-consultation',
   imports: [
-    BandeauRestaurant,
     CompteurQuantite,
     IconeCategorie,
     MontantPipe,
+    NotationPlat,
     PhotoPlat,
     RefusVisible,
+    RouterLink,
   ],
   templateUrl: './menu-consultation.html',
   styleUrl: './menu-consultation.scss',
 })
 export class MenuConsultation {
   private readonly menuService = inject(MenuService);
+  private readonly notePlatService = inject(NotePlatService);
   private readonly injector = inject(Injector);
   private readonly locale = inject(LOCALE_ID);
   protected readonly auth = inject(AuthService);
@@ -93,10 +97,24 @@ export class MenuConsultation {
     })),
   );
 
-  /** Affiche le bandeau public avec son lien de réservation. */
+  /**
+   * Identite du restaurant dont on lit la carte : son nom, son adresse, ses
+   * horaires du jour et s'il est ouvert. Le client doit savoir OU il commande
+   * et jusqu'a quelle heure, sur la page meme ou il remplit son panier, sans
+   * avoir a redescendre au pied de page.
+   */
+  protected readonly horairesDuJour = computed(() =>
+    plagesEnLettres(this.restaurantSelectionne()?.horairesDuJour),
+  );
+
+  /** Les visiteurs et les clients peuvent remplir leur panier. */
   protected readonly vueClient = computed(
     () => !this.auth.estConnecte() || this.auth.aLeRole('CLIENT'),
   );
+
+  /** Noter un plat (extension hors cahier des charges) : seul un client connecte le peut. */
+  protected readonly peutNoter = computed(() => this.auth.estConnecte() && this.auth.aLeRole('CLIENT'));
+  protected readonly mesNotes = signal<Record<number, number>>({});
 
   constructor() {
     this.chargement.set(true);
@@ -131,11 +149,44 @@ export class MenuConsultation {
           restaurant.id,
           menus.flatMap((m) => m.plats),
         );
+        if (this.peutNoter()) {
+          const platIds = menus.flatMap((m) => m.plats.map((p) => p.id));
+          if (platIds.length > 0) {
+            this.notePlatService
+              .mesNotes(platIds)
+              .subscribe({ next: (notes) => this.mesNotes.set(notes) });
+          }
+        }
       },
       error: (err) => {
         this.chargement.set(false);
         this.erreur.set(motifErreur(err, 'Impossible de charger les menus'));
       },
+    });
+  }
+
+  /** Note d'un plat donnee par le client connecte, s'il en a deja mis une. */
+  protected maNote(plat: PlatResume): number | null {
+    return this.mesNotes()[plat.id] ?? null;
+  }
+
+  /** Clic sur une etoile : enregistre la note, puis rafraichit la moyenne affichee sans recharger la page. */
+  protected noter(plat: PlatResume, valeur: number): void {
+    this.notePlatService.noter(plat.id, valeur).subscribe({
+      next: (resultat) => {
+        this.mesNotes.update((notes) => ({ ...notes, [plat.id]: resultat.note }));
+        this.menus.update((menus) =>
+          menus.map((m) => ({
+            ...m,
+            plats: m.plats.map((p) =>
+              p.id === plat.id
+                ? { ...p, moyenneNote: resultat.moyenneNote, nombreNotes: resultat.nombreNotes }
+                : p,
+            ),
+          })),
+        );
+      },
+      error: (err) => this.toast.afficher(motifErreur(err, 'Impossible d’enregistrer la note')),
     });
   }
 

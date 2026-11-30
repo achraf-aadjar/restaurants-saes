@@ -33,7 +33,11 @@ public class GerantPlatService {
     private final PersonnelRestaurantResolver personnelRestaurantResolver;
 
     public List<PlatGerantDto> lister(Long gerantId) {
-        Restaurant restaurant = personnelRestaurantResolver.restaurantDe(gerantId);
+        return listerPourRestaurant(personnelRestaurantResolver.restaurantDe(gerantId));
+    }
+
+    /** Les plats d'un restaurant donne, en lecture seule, pour l'administrateur. */
+    public List<PlatGerantDto> listerPourRestaurant(Restaurant restaurant) {
         return platRepository.findByRestaurantId(restaurant.getId()).stream()
                 .map(PlatGerantDto::from)
                 .toList();

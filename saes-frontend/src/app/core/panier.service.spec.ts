@@ -11,6 +11,8 @@ const THIEB: PlatResume = {
   description: null,
   prix: 2500,
   categorie: 'PLAT_PRINCIPAL',
+  moyenneNote: null,
+  nombreNotes: 0,
 };
 const YASSA: PlatResume = {
   id: 2,
@@ -18,6 +20,8 @@ const YASSA: PlatResume = {
   description: null,
   prix: 2000,
   categorie: 'PLAT_PRINCIPAL',
+  moyenneNote: null,
+  nombreNotes: 0,
 };
 
 function utilisateur(role: Role): Utilisateur {

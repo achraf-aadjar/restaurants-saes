@@ -1,7 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 
 import { MenuService } from '../../core/menu.service';
-import { SALLE_ALLEE_CENTRALE, SALLE_TABLES_ROUGES, sourcesDe } from '../../core/photos-site';
+import {
+  PhotoSite,
+  SALLE_ALLEE_CENTRALE,
+  SALLE_PANORAMIQUE,
+  SALLE_TABLES_ROUGES,
+  sourcesDe,
+} from '../../core/photos-site';
 import { RestaurantSummary } from '../../core/models';
 
 /**
@@ -21,10 +27,27 @@ export class Traiteur {
 
   protected readonly restaurant = signal<RestaurantSummary | null>(null);
 
-  protected readonly photoA = sourcesDe(SALLE_TABLES_ROUGES);
-  protected readonly dimA = SALLE_TABLES_ROUGES;
-  protected readonly photoB = sourcesDe(SALLE_ALLEE_CENTRALE);
-  protected readonly dimB = SALLE_ALLEE_CENTRALE;
+  protected readonly photos = [SALLE_PANORAMIQUE, SALLE_TABLES_ROUGES, SALLE_ALLEE_CENTRALE].map(
+    (photo) => ({ ...photo, ...sourcesDe(photo) }),
+  );
+  protected readonly photoOuverte = signal<(PhotoSite & ReturnType<typeof sourcesDe>) | null>(null);
+  private readonly agrandissement =
+    viewChild.required<ElementRef<HTMLDialogElement>>('agrandissement');
+
+  protected ouvrirPhoto(photo: (typeof this.photos)[number]): void {
+    this.photoOuverte.set(photo);
+    this.agrandissement().nativeElement.showModal();
+  }
+
+  protected fermerPhoto(): void {
+    this.agrandissement().nativeElement.close();
+  }
+
+  protected fermerSurFond(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.fermerPhoto();
+    }
+  }
 
   /** Les formules ne parlent que des plats de la carte du restaurant. */
   protected readonly formules = [

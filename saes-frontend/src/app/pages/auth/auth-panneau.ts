@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /**
@@ -39,24 +39,31 @@ import { RouterLink } from '@angular/router';
         />
       </a>
 
-      <div class="texte">
-        <h2>Le restaurant du SAES, à portée de clic.</h2>
-        <p>
-          Consultez le menu du jour, commandez à emporter et réservez votre table, au restaurant de
-          l'École polytechnique de Thiès.
-        </p>
-      </div>
+      @if (equipe()) {
+        <div class="texte">
+          <h2>Bienvenue dans l’espace équipe.</h2>
+          <p>Retrouvez les outils de votre rôle pour gérer le service du restaurant.</p>
+        </div>
+      } @else {
+        <div class="texte">
+          <h2>Le restaurant du SAES, à portée de clic.</h2>
+          <p>
+            Consultez le menu du jour, commandez à emporter et réservez votre table, au restaurant
+            de l'École polytechnique de Thiès.
+          </p>
+        </div>
 
-      <p class="note">
-        <span class="icone-note" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <rect x="2" y="6" width="20" height="12" rx="2" />
-            <circle cx="12" cy="12" r="2.5" />
-            <path d="M6 12h.01M18 12h.01" />
-          </svg>
-        </span>
-        Une commande en ligne se règle à la caisse, au retrait, en espèces ou par Mobile Money.
-      </p>
+        <p class="note">
+          <span class="icone-note" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="6" width="20" height="12" rx="2" />
+              <circle cx="12" cy="12" r="2.5" />
+              <path d="M6 12h.01M18 12h.01" />
+            </svg>
+          </span>
+          Une commande en ligne se règle à la caisse, au retrait, en espèces ou par Mobile Money.
+        </p>
+      }
     </div>
   `,
   styles: `
@@ -175,4 +182,6 @@ import { RouterLink } from '@angular/router';
     }
   `,
 })
-export class AuthPanneau {}
+export class AuthPanneau {
+  readonly equipe = input(false);
+}

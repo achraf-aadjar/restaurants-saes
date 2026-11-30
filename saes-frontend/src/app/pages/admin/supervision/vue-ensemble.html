@@ -32,6 +32,24 @@
     />
   </div>
 
+  <!-- L'activite du moment, telle que le gerant la voit sur ses deux pages. -->
+  <div class="chiffres">
+    <app-chiffre-cle
+      icone="M8 2h8a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"
+      [nombre]="commandes().length"
+      [libelle]="
+        commandes().length > 1 ? 'commandes en préparation ou prêtes' : 'commande en préparation'
+      "
+      [lien]="['/admin/choix', restaurantId, 'commandes']"
+    />
+    <app-chiffre-cle
+      icone="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM16 2v4M8 2v4M3 10h18m-12 6 2 2 4-4"
+      [nombre]="reservations().length"
+      [libelle]="reservations().length > 1 ? 'réservations à venir' : 'réservation à venir'"
+      [lien]="['/admin/choix', restaurantId, 'reservations']"
+    />
+  </div>
+
   <div class="colonnes">
     <section class="carte">
       <h2>Encaissements par jour</h2>

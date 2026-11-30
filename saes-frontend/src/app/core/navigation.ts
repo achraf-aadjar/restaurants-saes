@@ -62,7 +62,12 @@ const ICONES = {
   historique: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2',
   choix:
     cadre(3, 3, 7, 9, 1) + cadre(14, 3, 7, 5, 1) + cadre(14, 12, 7, 9, 1) + cadre(3, 16, 7, 5, 1),
+  equipe:
+    'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
 };
+
+/** Icone de l'« Espace equipe », en tete de la barre laterale. */
+export const ICONE_EQUIPE = ICONES.equipe;
 
 export interface Section {
   role: Role;
@@ -195,7 +200,12 @@ export function accueilDe(utilisateur: Utilisateur | null): string {
  */
 export function allerApresConnexion(router: Router, utilisateur: Utilisateur | null): void {
   const retour = router.routerState.snapshot.root.queryParamMap.get('retour');
-  if (retour?.startsWith('/') && !retour.startsWith('/connexion')) {
+  if (
+    retour?.startsWith('/') &&
+    !retour.startsWith('//') &&
+    !retour.startsWith('/connexion') &&
+    !retour.startsWith('/equipe/connexion')
+  ) {
     router.navigateByUrl(retour);
   } else {
     router.navigate([accueilDe(utilisateur)]);

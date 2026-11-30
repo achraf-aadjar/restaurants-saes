@@ -23,7 +23,9 @@ import com.google.api.client.json.gson.GsonFactory;
 import com.saes.backend.domain.Role;
 import com.saes.backend.domain.Utilisateur;
 import com.saes.backend.repository.UtilisateurRepository;
+import com.saes.backend.security.DoubleAuthentification;
 import com.saes.backend.security.JwtService;
+import com.saes.backend.security.LimiteConnexions;
 import com.saes.backend.web.dto.AuthResponse;
 import com.saes.backend.web.dto.GoogleAuthRequest;
 import com.saes.backend.web.dto.InscriptionRequest;
@@ -47,6 +49,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final DoubleAuthentification mfa;
+    private final LimiteConnexions limite;
 
     @Value("${saes.google.client-id}")
     private String googleClientId;
@@ -72,19 +76,30 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse authentifier(LoginRequest request) {
+    public AuthResponse authentifier(LoginRequest request, String adresseIp) {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.email(), request.motDePasse()));
         } catch (DisabledException e) {
+            limite.verifierMotDePasse(adresseIp, request.email());
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Ce compte est désactivé");
         } catch (AuthenticationException e) {
+            limite.verifierMotDePasse(adresseIp, request.email());
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Adresse e-mail ou mot de passe incorrect");
         }
 
         Utilisateur utilisateur = utilisateurRepository.findByEmailIgnoreCase(request.email())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Adresse e-mail ou mot de passe incorrect"));
-        return toAuthResponse(utilisateur);
+        if (Boolean.TRUE.equals(request.equipe()) && utilisateur.getRoles().stream().allMatch(role -> role == Role.CLIENT)) {
+            throw ApiException.forbidden("Cet espace est réservé aux membres de l’équipe du SAES.");
+        }
+        boolean administrateur = utilisateur.getRoles().contains(Role.ADMINISTRATEUR);
+        if (mfa.requise(utilisateur.getId(), administrateur)) {
+            limite.verifierCode(request.email());
+        }
+        boolean mfaVerifiee = mfa.verifier(utilisateur.getId(), administrateur, request.code());
+        return new AuthResponse(jwtService.generate(utilisateur.getId(), mfaVerifiee),
+                UtilisateurDto.from(utilisateur));
     }
 
     /**
@@ -116,6 +131,9 @@ public class AuthService {
         if (!utilisateur.isEstActif()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Ce compte est désactivé");
         }
+        if (mfa.requise(utilisateur.getId(), utilisateur.getRoles().contains(Role.ADMINISTRATEUR))) {
+            throw ApiException.forbidden("Connectez-vous avec votre mot de passe et votre code de vérification.");
+        }
         return toAuthResponse(utilisateur);
     }
 
@@ -140,6 +158,6 @@ public class AuthService {
     }
 
     private AuthResponse toAuthResponse(Utilisateur utilisateur) {
-        return new AuthResponse(jwtService.generate(utilisateur.getId()), UtilisateurDto.from(utilisateur));
+        return new AuthResponse(jwtService.generate(utilisateur.getId(), false), UtilisateurDto.from(utilisateur));
     }
 }

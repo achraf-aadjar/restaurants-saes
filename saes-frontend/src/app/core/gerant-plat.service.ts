@@ -3,14 +3,21 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { PlatGerantDto, PlatSaveRequest } from './models';
+import { adresseSupervisee } from './supervision';
 
-/** Gerer les plats (cahier des charges §4.2), cote gerant. */
+/**
+ * Gerer les plats (cahier des charges §4.2), cote gerant.
+ *
+ * L'administrateur lit les plats d'un restaurant qu'il supervise par la meme
+ * page : seule l'adresse change, et il n'a que la lecture.
+ */
 @Injectable({ providedIn: 'root' })
 export class GerantPlatService {
   private readonly http = inject(HttpClient);
 
-  lister(): Observable<PlatGerantDto[]> {
-    return this.http.get<PlatGerantDto[]>('/api/gerant/plats');
+  /** Sans restaurant : ceux du gerant. Avec : la supervision, en lecture seule. */
+  lister(restaurantId?: number | null): Observable<PlatGerantDto[]> {
+    return this.http.get<PlatGerantDto[]>(adresseSupervisee('plats', restaurantId));
   }
 
   creer(request: PlatSaveRequest): Observable<PlatGerantDto> {

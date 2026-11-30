@@ -8,6 +8,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.saes.backend.domain.Role;
 import com.saes.backend.repository.UtilisateurRepository;
 
 import io.jsonwebtoken.JwtException;
@@ -21,31 +22,34 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final String BEARER_PREFIX = "Bearer ";
-
     private final JwtService jwtService;
+    private final SessionNavigateur navigateur;
+    private final DoubleAuthentification mfa;
     private final UtilisateurRepository utilisateurRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
-        String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith(BEARER_PREFIX) && SecurityContextHolder.getContext().getAuthentication() == null) {
+        String jeton = navigateur.jeton(request);
+        if (jeton != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
-                Long userId = jwtService.userId(header.substring(BEARER_PREFIX.length()));
-                utilisateurRepository.findById(userId)
-                        .map(UserPrincipal::new)
-                        .filter(UserPrincipal::isEnabled)
-                        .ifPresent(principal -> {
-                            var authentication = new UsernamePasswordAuthenticationToken(
-                                    principal, null, principal.getAuthorities());
-                            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                            SecurityContextHolder.getContext().setAuthentication(authentication);
-                        });
+                var session = jwtService.session(jeton);
+                if (session != null) {
+                    utilisateurRepository.findById(session.utilisateurId())
+                            .filter(utilisateur -> session.mfaVerifiee() || !mfa.requise(
+                                    utilisateur.getId(), utilisateur.getRoles().contains(Role.ADMINISTRATEUR)))
+                            .map(UserPrincipal::new)
+                            .filter(UserPrincipal::isEnabled)
+                            .ifPresent(principal -> {
+                                var authentication = new UsernamePasswordAuthenticationToken(
+                                        principal, null, principal.getAuthorities());
+                                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                                SecurityContextHolder.getContext().setAuthentication(authentication);
+                            });
+                }
             } catch (JwtException | IllegalArgumentException ignored) {
-                // Jeton invalide, expire ou d'un ancien format : la requete continue sans
-                // authentification ; Spring Security repond 401 si la page l'exige.
+                // Jeton invalide ou expiré : Spring renvoie 401 si nécessaire.
             }
         }
 

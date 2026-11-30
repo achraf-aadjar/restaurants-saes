@@ -1,16 +1,25 @@
 <div class="auth">
   <section class="auth-carte" aria-labelledby="titre-connexion">
     <header class="auth-entete">
-      <p class="auth-surtitre">Bienvenue au restaurant du SAES</p>
-      <h1 id="titre-connexion">Se connecter</h1>
-      <p class="auth-soustitre">Retrouvez le menu, vos commandes et vos réservations.</p>
+      @if (equipe) {
+        <p class="auth-surtitre">Restaurants du SAES</p>
+        <h1 id="titre-connexion">Connexion équipe</h1>
+        <p class="auth-soustitre">
+          Utilisez votre compte du SAES pour accéder à vos outils de travail.
+        </p>
+      } @else {
+        <p class="auth-surtitre">Bienvenue au restaurant du SAES</p>
+        <h1 id="titre-connexion">Se connecter</h1>
+        <p class="auth-soustitre">Retrouvez le menu, vos commandes et vos réservations.</p>
+      }
     </header>
 
-    <div class="auth-google">
-      <app-google-sign-in-button texte="signin_with" (jeton)="connecterAvecGoogle($event)" />
-    </div>
-
-    <div class="auth-separateur">ou</div>
+    @if (!equipe) {
+      <div class="auth-google">
+        <app-google-sign-in-button texte="signin_with" (jeton)="connecterAvecGoogle($event)" />
+      </div>
+      <div class="auth-separateur">ou</div>
+    }
 
     @if (erreur(); as e) {
       <p class="message-refus auth-erreur" role="alert">{{ e }}</p>
@@ -34,6 +43,7 @@
           email
           autocomplete="email"
           [(ngModel)]="email"
+          (ngModelChange)="reinitialiserCode()"
           #emailCtrl="ngModel"
           [class.invalide]="emailCtrl.invalid && (emailCtrl.touched || f.submitted)"
           [attr.aria-invalid]="emailCtrl.invalid && (emailCtrl.touched || f.submitted)"
@@ -87,19 +97,46 @@
         }
       </div>
 
+      @if (codeRequis()) {
+        <div class="auth-champ">
+          <label for="code-authentification">Code de vérification</label>
+          <input
+            appFocusAuRendu
+            id="code-authentification"
+            name="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+            aria-describedby="aide-code"
+            [(ngModel)]="code"
+          />
+          <p id="aide-code" class="auth-aide" role="status">
+            Saisissez les six chiffres affichés par votre application d’authentification.
+          </p>
+        </div>
+      }
+
       <button type="submit" class="btn btn-primaire auth-bouton" [disabled]="enCours()">
         {{ enCours() ? 'Connexion…' : 'Se connecter' }}
       </button>
     </form>
 
     <footer class="auth-pied">
-      Pas encore de compte ?
-      <a queryParamsHandling="preserve" routerLink="/inscription">Créer un compte</a>
+      @if (equipe) {
+        <a routerLink="/connexion">Connexion client</a>
+      } @else {
+        Pas encore de compte ?
+        <a queryParamsHandling="preserve" routerLink="/inscription">Créer un compte</a>
+        <a class="auth-retour" routerLink="/equipe/connexion">Accès équipe</a>
+      }
       <a class="auth-retour" routerLink="/">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
         Retour à l'accueil
       </a>
     </footer>
   </section>
-  <app-auth-panneau />
+  <app-auth-panneau [equipe]="equipe" />
 </div>

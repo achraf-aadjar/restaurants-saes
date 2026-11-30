@@ -13,12 +13,12 @@ import com.saes.backend.support.IntegrationTest;
 import com.saes.backend.support.Monde;
 
 /**
- * Supervision d'un restaurant par l'administrateur : ECART ASSUME au cahier des
- * charges (§4.5 et §4.6 reservent ces consultations au gerant).
+ * Supervision d'un restaurant par l'administrateur (cahier des charges revise :
+ * l'administrateur voit tout ce que voit le gerant du restaurant).
  *
- * <p>Ce que ces tests garantissent : l'administrateur voit les memes chiffres
- * que le gerant, les autres roles n'y ont pas acces, et l'acces reste en
- * lecture seule.
+ * <p>Ce que ces tests garantissent : l'administrateur voit exactement les memes
+ * donnees que le gerant sur chacune de ses huit sections, les autres roles n'y
+ * ont pas acces, et l'acces reste en lecture seule.
  */
 class SupervisionAdminTest extends IntegrationTest {
 
@@ -42,6 +42,62 @@ class SupervisionAdminTest extends IntegrationTest {
                 .isEqualTo(200);
         assertThat(api.get(monde.jetonAdmin, base() + "/stocks").statut()).isEqualTo(200);
         assertThat(api.get(monde.jetonAdmin, base() + "/recommandations").statut()).isEqualTo(200);
+    }
+
+    /**
+     * Le coeur de la revision du cahier des charges : pour chaque section du
+     * gerant, l'administrateur recoit octet pour octet la meme reponse. Si une
+     * section nouvelle du gerant n'etait pas ouverte a l'administrateur, le
+     * tableau ci-dessous le dirait.
+     */
+    @Test
+    void lAdministrateurVoitChaqueSectionDuGerantALIdentique() {
+        Monde.ok(monde.passerCommande(monde.jetonClient, monde.platId, 2));
+
+        Map<String, String> memesSections = Map.of(
+                "/api/gerant/plats", "/plats",
+                "/api/gerant/menus", "/menus",
+                "/api/gerant/ingredients", "/stocks",
+                "/api/gerant/reservations", "/reservations",
+                "/api/gerant/commandes", "/commandes",
+                "/api/gerant/recommandations", "/recommandations");
+
+        memesSections.forEach((cheminGerant, cheminAdmin) -> {
+            Reponse parGerant = api.get(monde.jetonGerant, cheminGerant);
+            Reponse parAdmin = api.get(monde.jetonAdmin, base() + cheminAdmin);
+
+            assertThat(parAdmin.statut()).as("%s : %s", cheminAdmin, parAdmin).isEqualTo(200);
+            assertThat(parAdmin.corps())
+                    .as("%s doit montrer exactement ce que montre %s", cheminAdmin, cheminGerant)
+                    .isEqualTo(parGerant.corps());
+        });
+    }
+
+    @Test
+    void lesNouvellesSectionsRestentFermeesAuxAutresRoles() {
+        for (String section : List.of("/plats", "/menus", "/reservations", "/commandes")) {
+            for (String jeton : List.of(monde.jetonGerant, monde.jetonCaissier, monde.jetonServeur,
+                    monde.jetonCuisinier, monde.jetonClient)) {
+                assertThat(api.get(jeton, base() + section).statut())
+                        .as("%s doit etre refuse", section)
+                        .isEqualTo(403);
+            }
+            assertThat(api.get(null, base() + section).statut()).isEqualTo(401);
+        }
+    }
+
+    @Test
+    void lAdministrateurNePeutPasEcrireSurLesNouvellesSections() {
+        // Seuls des GET existent sous la supervision : creer un plat y est impossible.
+        assertThat(api.post(monde.jetonAdmin, base() + "/plats",
+                Map.of("nom", "Intrus", "prix", 1000, "categorie", "DESSERT",
+                        "recette", List.of())).statut())
+                .isIn(404, 405);
+
+        // Et declarer un abandon reste une route du gerant, fermee a l'administrateur.
+        assertThat(api.put(monde.jetonAdmin, "/api/gerant/commandes/1/abandonner",
+                Map.of("version", 0)).statut())
+                .isEqualTo(403);
     }
 
     @Test

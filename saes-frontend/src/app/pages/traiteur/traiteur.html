@@ -9,26 +9,68 @@
   </div>
 </section>
 
-<section class="bloc" aria-label="La salle de réception">
-  <div class="duo-photos">
-    <img
-      [src]="photoA.src"
-      [srcset]="photoA.srcset"
-      sizes="(min-width: 48rem) 34rem, 92vw"
-      [attr.width]="dimA.largeur"
-      [attr.height]="dimA.hauteur"
-      [alt]="dimA.legende"
-    />
-    <img
-      [src]="photoB.src"
-      [srcset]="photoB.srcset"
-      sizes="(min-width: 48rem) 34rem, 92vw"
-      [attr.width]="dimB.largeur"
-      [attr.height]="dimB.hauteur"
-      [alt]="dimB.legende"
-    />
+<section class="bloc bloc-photos" aria-labelledby="titre-salle">
+  <h2 id="titre-salle" class="titre-section">La salle de réception</h2>
+  <div class="photos-salle">
+    @for (photo of photos; track photo.base; let principale = $first) {
+      <figure class="photo-salle" [class.photo-principale]="principale">
+        <button
+          type="button"
+          class="ouvrir-photo"
+          [attr.aria-label]="'Agrandir la photo · ' + photo.legende"
+          (click)="ouvrirPhoto(photo)"
+        >
+          <img
+            [src]="photo.src"
+            [srcset]="photo.srcset"
+            [sizes]="
+              principale
+                ? '(min-width: 76rem) 43rem, (min-width: 52rem) 61vw, 92vw'
+                : '(min-width: 76rem) 27rem, (min-width: 52rem) 38vw, 45vw'
+            "
+            [attr.width]="photo.largeur"
+            [attr.height]="photo.hauteur"
+            [attr.loading]="principale ? null : 'lazy'"
+            alt=""
+          />
+          <span class="icone-agrandir">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6" />
+            </svg>
+          </span>
+        </button>
+        <figcaption>{{ photo.legende }}</figcaption>
+      </figure>
+    }
   </div>
 </section>
+
+<dialog
+  #agrandissement
+  class="photo-dialogue"
+  aria-labelledby="legende-photo-ouverte"
+  (click)="fermerSurFond($event)"
+  (close)="photoOuverte.set(null)"
+>
+  <div class="interieur-dialogue">
+    <button class="fermer-photo btn btn-secondaire" type="button" (click)="fermerPhoto()" autofocus>
+      Fermer
+    </button>
+    @if (photoOuverte(); as photo) {
+      <figure>
+        <img
+          [src]="photo.src"
+          [srcset]="photo.srcset"
+          sizes="92vw"
+          [attr.width]="photo.largeur"
+          [attr.height]="photo.hauteur"
+          alt=""
+        />
+        <figcaption id="legende-photo-ouverte">{{ photo.legende }}</figcaption>
+      </figure>
+    }
+  </div>
+</dialog>
 
 <section class="bloc" aria-labelledby="titre-formules">
   <h2 id="titre-formules" class="titre-section">Nos formules</h2>

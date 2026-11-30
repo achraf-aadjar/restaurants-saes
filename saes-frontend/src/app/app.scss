@@ -2,8 +2,8 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  /* Le bandeau des menus va jusqu'au bord de la fenetre (100vw compte la barre
-     de defilement) : rien ne doit pour autant elargir la page. */
+  /* Des blocs de la vitrine vont jusqu'au bord de la fenetre (100vw compte la
+     barre de defilement) : rien ne doit pour autant elargir la page. */
   overflow-x: clip;
 }
 
@@ -20,6 +20,11 @@
   max-width: var(--saes-largeur-page);
   margin: 0 auto;
   padding: 1.25rem var(--saes-gouttiere) 2rem;
+}
+
+/* Sur l’accueil, la barre flotte devant la photo d’ouverture. */
+.page:has(app-accueil) > app-header {
+  margin-block-end: calc(-1 * var(--saes-hauteur-entete-public));
 }
 
 /* La page d'accueil est une vitrine bord a bord : elle pose elle-meme ses
@@ -49,7 +54,8 @@
 }
 
 .page:has(.auth) app-header,
-.page:has(.auth) app-footer {
+.page:has(.auth) app-footer,
+.page:has(.auth) app-barre-laterale.visible {
   display: none;
 }
 

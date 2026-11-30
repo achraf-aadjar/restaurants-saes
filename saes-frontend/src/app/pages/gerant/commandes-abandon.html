@@ -1,7 +1,12 @@
 <h1>Commandes en préparation / prêtes</h1>
 <p class="commande-meta">
-  Déclarer une commande abandonnée quand elle ne sera pas payée (le client ne s'est pas présenté,
-  par exemple).
+  @if (estSupervise) {
+    Les commandes de ce restaurant qui attendent d'être préparées ou retirées. Seul son gérant peut
+    en déclarer une abandonnée.
+  } @else {
+    Déclarer une commande abandonnée quand elle ne sera pas payée (le client ne s'est pas présenté,
+    par exemple).
+  }
 </p>
 
 @if (erreur(); as e) {
@@ -26,44 +31,47 @@
         </ul>
         <p class="total-panier">Total : {{ c.montantTotal | montant }}</p>
 
-        @if (aConfirmer() === c.id) {
-          <div
-            class="confirmation-carte"
-            role="group"
-            [attr.aria-labelledby]="'question-' + c.id"
-            (keydown.escape)="garder(c.id)"
-          >
-            <p [id]="'question-' + c.id">
-              Déclarer la commande {{ c.id }} abandonnée ? C'est définitif.
-            </p>
-            <div class="actions-danger">
-              <button
-                type="button"
-                class="btn btn-danger btn-petit"
-                [disabled]="actionEnCours() === c.id"
-                (click)="declarerAbandonnee(c)"
-              >
-                Oui, abandonner
-              </button>
-              <button
-                type="button"
-                class="btn btn-secondaire btn-petit"
-                appFocusAuRendu
-                (click)="garder(c.id)"
-              >
-                Non, garder
-              </button>
+        <!-- En supervision, aucune action : l'abandon reste une decision du gerant. -->
+        @if (!estSupervise) {
+          @if (aConfirmer() === c.id) {
+            <div
+              class="confirmation-carte"
+              role="group"
+              [attr.aria-labelledby]="'question-' + c.id"
+              (keydown.escape)="garder(c.id)"
+            >
+              <p [id]="'question-' + c.id">
+                Déclarer la commande {{ c.id }} abandonnée ? C'est définitif.
+              </p>
+              <div class="actions-danger">
+                <button
+                  type="button"
+                  class="btn btn-danger btn-petit"
+                  [disabled]="actionEnCours() === c.id"
+                  (click)="declarerAbandonnee(c)"
+                >
+                  Oui, abandonner
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondaire btn-petit"
+                  appFocusAuRendu
+                  (click)="garder(c.id)"
+                >
+                  Non, garder
+                </button>
+              </div>
             </div>
-          </div>
-        } @else {
-          <button
-            type="button"
-            class="btn btn-secondaire btn-petit"
-            [appFocusAuRendu]="retourFocus() === c.id"
-            (click)="aConfirmer.set(c.id)"
-          >
-            Déclarer abandonnée
-          </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-secondaire btn-petit"
+              [appFocusAuRendu]="retourFocus() === c.id"
+              (click)="aConfirmer.set(c.id)"
+            >
+              Déclarer abandonnée
+            </button>
+          }
         }
       </article>
     }

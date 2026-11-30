@@ -6,12 +6,6 @@
     </button>
   }
 </div>
-@if (supervise) {
-  <p class="commande-meta">
-    Supervision en lecture seule : seul le gérant du restaurant modifie ses stocks.
-  </p>
-}
-
 @if (erreur(); as e) {
   <p class="message-refus">{{ e }}</p>
 }

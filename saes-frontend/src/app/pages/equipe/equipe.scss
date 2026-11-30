@@ -1,0 +1,54 @@
+.entete-equipe {
+  margin-bottom: 1.5rem;
+
+  p {
+    margin: 0;
+    color: var(--saes-vert-attenue);
+  }
+}
+
+.espaces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.carte {
+  border-top: 3px solid var(--saes-marque-vert);
+}
+
+ul {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--saes-rayon-petit);
+  background: var(--saes-fond-pale);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--saes-fond-doux);
+    text-decoration: underline;
+  }
+
+  svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

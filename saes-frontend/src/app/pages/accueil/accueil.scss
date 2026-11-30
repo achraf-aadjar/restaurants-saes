@@ -35,7 +35,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: min(44rem, calc(100dvh - 4.5rem));
+  min-height: min(48rem, 100dvh);
+  padding-block-start: var(--saes-hauteur-entete-public);
   overflow: hidden;
   background: #080f19;
   color: #f5f2ea;

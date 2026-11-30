@@ -23,7 +23,7 @@ export interface Utilisateur {
 }
 
 export interface AuthResponse {
-  token: string;
+  token: string | null;
   utilisateur: Utilisateur;
 }
 
@@ -39,6 +39,8 @@ export interface InscriptionRequest {
 export interface LoginRequest {
   email: string;
   motDePasse: string;
+  equipe?: boolean;
+  code?: string;
 }
 
 export interface GoogleAuthRequest {
@@ -73,6 +75,15 @@ export interface PlatResume {
   description: string | null;
   prix: number;
   categorie: CategoriePlat;
+  moyenneNote: number | null;
+  nombreNotes: number;
+}
+
+/** Noter un plat : extension hors cahier des charges, a la demande. */
+export interface NoteEnregistree {
+  note: number;
+  moyenneNote: number | null;
+  nombreNotes: number;
 }
 
 export interface MenuDto {

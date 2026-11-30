@@ -143,6 +143,8 @@ export class PrendreCommande {
           description: null,
           prix: l.prixUnitaire,
           categorie: 'PLAT_PRINCIPAL',
+          moyenneNote: null,
+          nombreNotes: 0,
         };
         indisponibles.push(plat);
       }

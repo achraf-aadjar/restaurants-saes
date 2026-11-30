@@ -5,14 +5,22 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.saes.backend.domain.Menu;
+import com.saes.backend.domain.Plat;
 import com.saes.backend.domain.Restaurant;
 import com.saes.backend.repository.MenuRepository;
+import com.saes.backend.repository.NotePlatRepository;
+import com.saes.backend.repository.NotePlatRepository.MoyenneNote;
 import com.saes.backend.repository.RestaurantRepository;
 import com.saes.backend.web.dto.MenuDto;
+import com.saes.backend.web.dto.PlatDto;
 import com.saes.backend.web.dto.RestaurantSummaryDto;
 import com.saes.backend.web.error.ApiException;
 
@@ -30,6 +38,7 @@ public class MenuConsultationService {
     private final RestaurantRepository restaurantRepository;
     private final MenuRepository menuRepository;
     private final HoraireService horaireService;
+    private final NotePlatRepository notePlatRepository;
 
     /** « Ouvert » suit la meme regle que le refus de « Passer une commande ». */
     public List<RestaurantSummaryDto> listerRestaurantsActifs() {
@@ -48,8 +57,25 @@ public class MenuConsultationService {
         if (!restaurant.isEstActif()) {
             throw ApiException.notFound("Restaurant introuvable");
         }
-        return menuRepository.findEnVigueur(restaurantId, LocalDate.now()).stream()
-                .map(MenuDto::from)
+        List<Menu> menus = menuRepository.findEnVigueur(restaurantId, LocalDate.now());
+
+        List<Long> platIds = menus.stream()
+                .flatMap(m -> m.getPlats().stream())
+                .filter(Plat::isEstActif)
+                .map(Plat::getId)
+                .distinct()
+                .toList();
+        Map<Long, MoyenneNote> moyennes = platIds.isEmpty()
+                ? Map.of()
+                : notePlatRepository.moyennesParPlat(platIds).stream()
+                        .collect(Collectors.toMap(MoyenneNote::getPlatId, Function.identity()));
+
+        return menus.stream()
+                .map(m -> MenuDto.from(m, plat -> {
+                    MoyenneNote agregat = moyennes.get(plat.getId());
+                    return agregat == null ? PlatDto.from(plat)
+                            : PlatDto.from(plat, agregat.getMoyenne(), agregat.getNombre());
+                }))
                 .toList();
     }
 }

@@ -600,3 +600,60 @@
 :host-context(:root[data-theme='dark']) select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8f0eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
 }
+
+/* ---------------------------------------------------------------------------
+   Fiche de lecture (supervision de l'administrateur).
+   La meme place que la fiche de modification, mais du texte a lire : des
+   paires intitule / valeur, et la recette en liste. Rien ne ressemble a un
+   champ de saisie, pour qu'on ne cherche pas a y ecrire.
+   --------------------------------------------------------------------------- */
+.fiche-lecture {
+  h2 {
+    margin-top: 0;
+  }
+
+  h3 {
+    margin-bottom: 0.5rem;
+  }
+}
+
+.fiche-champs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.5rem;
+
+  dt {
+    color: var(--saes-vert-attenue);
+    font-size: 0.9rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.recette-lecture {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--saes-bordure);
+  }
+
+  li:last-child {
+    border-bottom: none;
+  }
+
+  .ingredient-quantite {
+    flex: none;
+    color: var(--saes-vert-attenue);
+    font-variant-numeric: tabular-nums;
+  }
+}

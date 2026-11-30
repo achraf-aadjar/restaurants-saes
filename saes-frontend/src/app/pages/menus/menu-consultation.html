@@ -1,3 +1,43 @@
+@if (restaurantSelectionne(); as restaurant) {
+  <!-- Ou l'on commande, et jusqu'a quelle heure : le client voit l'enseigne,
+       l'adresse et les horaires du jour sur la page meme de la carte. -->
+  <header class="entete-carte">
+    <div class="identite-carte">
+      <p class="sur-titre">La carte</p>
+      <h1>{{ restaurant.nom }}</h1>
+      <p class="lieu-carte">{{ restaurant.adresse }}</p>
+    </div>
+
+    <div class="ouverture-carte">
+      <span
+        class="badge badge-point"
+        [class.badge-actif]="restaurant.ouvert"
+        [class.badge-inactif]="!restaurant.ouvert"
+      >
+        {{ restaurant.ouvert ? 'Ouvert' : 'Fermé' }}
+      </span>
+      <p class="horaires-carte">
+        @if (horairesDuJour(); as plages) {
+          Aujourd'hui : {{ plages }}
+        } @else {
+          Fermé aujourd'hui
+        }
+      </p>
+      @if (vueClient()) {
+        <a
+          class="btn btn-secondaire btn-petit"
+          routerLink="/mes-reservations"
+          [queryParams]="{ restaurant: restaurant.id }"
+        >
+          Réserver une table
+        </a>
+      }
+    </div>
+  </header>
+} @else {
+  <h1 class="titre-menu">Menu</h1>
+}
+
 @if (erreur(); as e) {
   <p class="message-refus">{{ e }}</p>
 }
@@ -16,10 +56,6 @@
       </button>
     }
   </div>
-}
-
-@if (restaurantSelectionne(); as restaurant) {
-  <app-bandeau-restaurant [restaurant]="restaurant" [vueClient]="vueClient()" />
 }
 
 <div class="colonne-menu">
@@ -77,6 +113,13 @@
                       @if (plat.description) {
                         <p class="description">{{ plat.description }}</p>
                       }
+                      <app-notation-plat
+                        [moyenneNote]="plat.moyenneNote"
+                        [nombreNotes]="plat.nombreNotes"
+                        [maNote]="maNote(plat)"
+                        [interactif]="peutNoter()"
+                        (noter)="noter(plat, $event)"
+                      />
                       <div class="pied-plat">
                         <p class="prix">{{ plat.prix | montant }}</p>
 
